@@ -1,0 +1,8 @@
+# Desktop application and local configuration
+PyQt6==6.12.1
+psycopg[binary]==3.3.10
+python-dotenv==1.2.4
+
+# Synthetic data and development tools
+Faker==40.69.0
+ruff==0.17.7
