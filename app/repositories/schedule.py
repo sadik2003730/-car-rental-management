@@ -199,12 +199,16 @@ def schedule(
     ).fetchone()[0]
 
 
-def lock_work(conn: Connection, work_id: int, car_id: int) -> tuple[datetime, datetime] | None:
+def lock_confirmed(conn: Connection, car_id: int) -> None:
     conn.execute(
         """SELECT id FROM reservations WHERE car_id=%s AND status='confirmed'
            ORDER BY id FOR UPDATE""",
         (car_id,),
     )
+
+
+def lock_work(conn: Connection, work_id: int, car_id: int) -> tuple[datetime, datetime] | None:
+    lock_confirmed(conn, car_id)
     return conn.execute(
         """SELECT starts_at,ends_at FROM maintenance_records
            WHERE id=%s AND car_id=%s AND completed_at IS NULL FOR UPDATE""",

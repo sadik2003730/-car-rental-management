@@ -26,9 +26,8 @@ def installed(db: Database) -> bool:
         return True
 
 
-def setup(db: Database) -> str:
-    if installed(db):
-        return "Baseline already installed"
+def run_psql(db: Database, script: Path, *variables: str) -> None:
+    """Run a reviewed script in one transaction using the pinned local client."""
     if not PSQL.is_file():
         raise DatabaseError("PostgreSQL 17 psql was not found.")
     child_env = {k: v for k, v in os.environ.items() if not k.startswith(("PG", "DB_"))}
@@ -56,8 +55,9 @@ def setup(db: Database) -> str:
             "ON_ERROR_STOP=1",
             "-v",
             f"expected={db.name}",
+            *variables,
             "-f",
-            ROOT / "sql" / "baseline.sql",
+            script,
         ],
         env=child_env,
         capture_output=True,
@@ -65,6 +65,12 @@ def setup(db: Database) -> str:
     )
     if result.returncode:
         raise DatabaseError("psql failed. Check access, the target and the baseline scripts.")
+
+
+def setup(db: Database) -> str:
+    if installed(db):
+        return "Baseline already installed"
+    run_psql(db, ROOT / "sql" / "baseline.sql")
     if not installed(db):
         raise DatabaseError("Baseline verification failed.")
     return "Baseline installed and verified"

@@ -1,4 +1,4 @@
-"""Operational access and validation for OPS-01 and OPS-02."""
+"""Operational access and validation for OPS-01, OPS-02 and OPS-06."""
 
 import re
 from dataclasses import replace
@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 from psycopg import Connection
 
 from app.repositories import catalog as repo
-from app.repositories.catalog import Branch, Customer, History, Model, Record, Vehicle
+from app.repositories.catalog import Branch, Customer, Extra, History, Model, Record, Vehicle
 from app.services.accounts import Accounts
 
 
@@ -21,7 +21,8 @@ def license_expired(customer: Customer) -> bool:
     return customer.license_expires_on < datetime.now(ZoneInfo("Europe/Istanbul")).date()
 
 
-def daily_rate(value: str | Decimal) -> Decimal:
+def money(value: str | Decimal, field: str, *, allow_zero: bool = False) -> Decimal:
+    minimum = Decimal("0.00" if allow_zero else "0.01")
     try:
         if isinstance(value, str):
             value = value.strip().replace(",", ".")
@@ -31,11 +32,15 @@ def daily_rate(value: str | Decimal) -> Decimal:
         if not isinstance(value, Decimal) or not value.is_finite():
             raise InvalidOperation
         amount = value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-        if Decimal("0.01") <= amount <= Decimal("9999999999.99"):
+        if value >= 0 and minimum <= amount <= Decimal("9999999999.99"):
             return amount
     except InvalidOperation, TypeError, ValueError:
         pass
-    raise CatalogError("Enter a daily rate from 0.01 to 9999999999.99 TRY.")
+    raise CatalogError(f"Enter a {field} from {minimum} to 9999999999.99 TRY.")
+
+
+def daily_rate(value: str | Decimal) -> Decimal:
+    return money(value, "daily rate")
 
 
 def _required(value: str, field: str) -> str:
@@ -60,6 +65,14 @@ def _phone(value: str) -> str:
 
 
 def _validate(item: Record) -> Record:
+    if isinstance(item, Extra):
+        if not isinstance(item.is_active, bool):
+            raise CatalogError("Select a valid service status.")
+        return replace(
+            item,
+            name=_required(item.name, "service name"),
+            unit_price=money(item.unit_price, "unit price", allow_zero=True),
+        )
     if isinstance(item, Branch):
         phone = (item.phone or "").strip()
         return replace(
@@ -154,12 +167,18 @@ class Catalog:
             else:
                 if type(previous) is not type(clean) or previous.id != clean.id:
                     raise CatalogError("Record identity cannot change.")
+                # Model identity edits lock their vehicles before the model, as pickup does.
+                if isinstance(previous, Model):
+                    _check_edit(conn, previous, clean)
                 _check_current(conn, previous)
-                _check_edit(conn, previous, clean)
+                if isinstance(previous, Vehicle):
+                    _check_edit(conn, previous, clean)
             return replace(clean, id=repo.save(conn, clean))
 
     def delete(self, previous: Record) -> None:
         with self.accounts.operation() as conn:
+            if isinstance(previous, Extra):
+                raise CatalogError("Deactivate extra services instead of deleting them.")
             _check_current(conn, previous)
             if isinstance(previous, Vehicle) and repo.usage(conn, previous.id).history:
                 raise CatalogError("This vehicle has history. Use Edit to deactivate it instead.")

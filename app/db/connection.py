@@ -17,6 +17,10 @@ class DatabaseError(Exception):
     """Safe for display without exposing connection strings or SQL parameters."""
 
 
+class DuplicateRequest(DatabaseError):
+    """A concurrent receipt owns the same request ID."""
+
+
 @dataclass(frozen=True)
 class Database:
     target: str
@@ -74,7 +78,10 @@ def translate_errors() -> Iterator[None]:
     try:
         yield
     except psycopg.errors.UniqueViolation as exc:
+        if exc.diag.constraint_name == "payments_request_id_key":
+            raise DuplicateRequest("This payment request was already recorded.") from None
         messages = {
+            "extras_name_key": "That extra service already exists.",
             "users_username_key": "That username is already taken.",
             "branches_code_key": "That branch code is already in use.",
             "car_models_make_model_name_model_year_key": "That make, model and year already exist.",

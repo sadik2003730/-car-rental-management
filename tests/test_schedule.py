@@ -22,7 +22,7 @@ from tests.test_database import TestSession
 HOUR = timedelta(hours=1)
 
 
-class ScheduleTests(unittest.TestCase):
+class ScheduleFixture(unittest.TestCase):
     def setUp(self) -> None:
         self.conn = self.enterContext(Database.load("test").transaction())
         self.assertEqual(self.conn.info.dbname, "car_rental_test")
@@ -65,6 +65,8 @@ class ScheduleTests(unittest.TestCase):
         )
         self.conn.execute("SET CONSTRAINTS ALL IMMEDIATE")
 
+
+class ScheduleTests(ScheduleFixture):
     def test_branch_model_activity_and_stale_selection(self) -> None:
         other = self.catalog.save(Branch("ALT", "Other", "Test Road")).id
         model = self.catalog.save(Model("Demo", "Tour", 2026, Decimal("200"))).id

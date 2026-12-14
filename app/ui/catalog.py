@@ -30,17 +30,26 @@ from app.services.catalog import (
     Catalog,
     CatalogError,
     Customer,
+    Extra,
     History,
     Model,
     Record,
     Vehicle,
     daily_rate,
     license_expired,
+    money,
 )
 from app.ui.theme import button, label
 
-TITLES = {Vehicle: "vehicle", Model: "model", Branch: "branch", Customer: "customer"}
+TITLES = {
+    Vehicle: "vehicle",
+    Model: "model",
+    Branch: "branch",
+    Customer: "customer",
+    Extra: "service",
+}
 COLUMNS = {
+    Extra: ["Service", "Unit price (TRY)", "Status"],
     Branch: ["Code", "Branch", "Address", "Phone"],
     Model: ["Make", "Model", "Year", "Daily rate (TRY)"],
     Vehicle: ["Plate", "Model", "Branch", "Mileage (km)", "Status"],
@@ -77,7 +86,17 @@ def populate(table: QTableWidget, rows: list[list[str]]) -> None:
             cell = QTableWidgetItem(value)
             cell.setToolTip(value)
             if j == len(values) - 1 and table.horizontalHeaderItem(j).text() == "Status":
-                normal = ("Active", "Valid", "Returned", "Confirmed", "Completed", "Scheduled")
+                normal = (
+                    "Active",
+                    "Valid",
+                    "Returned",
+                    "Confirmed",
+                    "Completed",
+                    "Scheduled",
+                    "Open",
+                    "Paid",
+                    "Converted",
+                )
                 color = "#087768" if value in normal else "#ad532e"
                 cell.setForeground(QColor(color))
             table.setItem(i, j, cell)
@@ -108,7 +127,14 @@ class Editor(QDialog):
             form.addRow(title, entry)
             return entry
 
-        if self.kind is Branch:
+        if self.kind is Extra:
+            extra = previous if isinstance(previous, Extra) else None
+            self.name = field("Service", extra.name if extra else "")
+            self.price = field("Unit price (TRY)", str(extra.unit_price) if extra else "", "0.00")
+            self.active = QCheckBox("Available at pickup")
+            self.active.setChecked(extra.is_active if extra else True)
+            form.addRow("", self.active)
+        elif self.kind is Branch:
             b = previous if isinstance(previous, Branch) else None
             self.code = field("Branch code", b.code if b else "")
             self.name = field("Branch name", b.name if b else "")
@@ -166,6 +192,13 @@ class Editor(QDialog):
 
     def values(self) -> Record:
         key = self.previous.id if self.previous else None
+        if self.kind is Extra:
+            return Extra(
+                self.name.text(),
+                money(self.price.text(), "unit price", allow_zero=True),
+                self.active.isChecked(),
+                key,
+            )
         if self.kind is Branch:
             return Branch(
                 self.code.text(), self.name.text(), self.address.text(), self.phone.text(), key
@@ -275,10 +308,10 @@ class CustomerHistory(QDialog):
 class CatalogPage(QWidget):
     signed_out = pyqtSignal(str)
 
-    def __init__(self, catalog: Catalog, *, customers: bool = False) -> None:
+    def __init__(self, catalog: Catalog, *, customers: bool = False, extras: bool = False) -> None:
         super().__init__()
         self.catalog = catalog
-        self.kind = Customer if customers else Vehicle
+        self.kind = Extra if extras else Customer if customers else Vehicle
         self.branches: dict[int, Branch] = {}
         self.models: dict[int, Model] = {}
         self.rows: list[Record] = []
@@ -287,13 +320,19 @@ class CatalogPage(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(16)
         top = QHBoxLayout()
-        top.addWidget(label("Customers" if customers else "Fleet", "heading"))
+        top.addWidget(
+            label("Extras" if extras else "Customers" if customers else "Fleet", "heading")
+        )
         top.addStretch()
         self.add = button("")
         self.add.clicked.connect(lambda: self.edit(None))
         top.addWidget(self.add)
         layout.addLayout(top)
-        if customers:
+        if extras:
+            layout.addWidget(
+                label("Each unit is charged once. Edit a service to deactivate it.", "muted")
+            )
+        elif customers:
             layout.addWidget(
                 label("Contact details, driving licenses and rental history.", "muted")
             )
@@ -337,6 +376,8 @@ class CatalogPage(QWidget):
             self.history.clicked.connect(self.show_history)
             actions.addWidget(self.history)
         self.remove = button("Delete", "danger")
+        if extras:
+            self.remove.hide()
         self.remove.clicked.connect(self.delete)
         self.change = button("Edit", "secondary")
         self.change.clicked.connect(self.edit_selected)
@@ -350,7 +391,7 @@ class CatalogPage(QWidget):
         self.switch(0, first_load=True)
 
     def switch(self, index: int, *, first_load: bool = False) -> None:
-        if self.kind is not Customer:
+        if self.kind not in (Customer, Extra):
             self.kind = (Vehicle, Model, Branch)[index]
         if hasattr(self, "table"):
             self.table.hide()
@@ -370,6 +411,7 @@ class CatalogPage(QWidget):
                 Model: "Search make, model or year…",
                 Branch: "Search code, name or address…",
                 Customer: "Search name, contact or license…",
+                Extra: "Search services…",
             }[self.kind]
         )
         self.load(reset=True, first_load=first_load)
@@ -387,7 +429,10 @@ class CatalogPage(QWidget):
     def load(self, *, reset: bool = False, first_load: bool = False) -> None:
         self.notice.clear()
         try:
-            if self.kind is Customer:
+            if self.kind is Extra:
+                self.rows = self.catalog.records(Extra)
+                filters = ["All statuses", "Active", "Inactive"]
+            elif self.kind is Customer:
                 self.rows = self.catalog.records(Customer)
                 filters = ["All licenses", "Valid", "Expired"]
             else:
@@ -415,6 +460,9 @@ class CatalogPage(QWidget):
         self.filter_rows()
 
     def display(self, item: Record) -> tuple[list[str], str]:
+        if isinstance(item, Extra):
+            status = "Active" if item.is_active else "Inactive"
+            return [item.name, f"{item.unit_price:,.2f}", status], status
         if isinstance(item, Vehicle):
             model = self.models.get(item.model_id)
             branch = self.branches.get(item.branch_id)

@@ -49,11 +49,21 @@ class Customer:
     id: int | None = None
 
 
-type Record = Branch | Model | Vehicle | Customer
+@dataclass(frozen=True)
+class Extra:
+    name: str
+    unit_price: Decimal
+    is_active: bool = True
+    id: int | None = None
+
+
+type Record = Branch | Model | Vehicle | Customer | Extra
 
 
 # Only fixed statements can be selected. Search treats SQL wildcard characters literally.
 _LIST = {
+    Extra: """SELECT id,name,unit_price,is_active FROM extras
+              WHERE strpos(lower(name),lower(%s))>0 ORDER BY name""",
     Branch: """SELECT id, code, name, address, phone FROM branches
                WHERE strpos(lower(concat_ws(' ',code,name,address,phone)),lower(%s)) > 0
                ORDER BY code""",
@@ -74,6 +84,7 @@ _LIST = {
 }
 
 _LOCK = {
+    Extra: "SELECT id,name,unit_price,is_active FROM extras WHERE id=%s FOR UPDATE",
     Branch: "SELECT id, code, name, address, phone FROM branches WHERE id=%s FOR UPDATE",
     Model: """SELECT id, make, model_name, model_year, daily_rate FROM car_models
               WHERE id=%s FOR UPDATE""",
@@ -84,6 +95,8 @@ _LOCK = {
 }
 
 _INSERT = {
+    Extra: """INSERT INTO extras(name,unit_price,is_active)
+              VALUES (%(name)s,%(unit_price)s,%(is_active)s) RETURNING id""",
     Branch: """INSERT INTO branches(code,name,address,phone)
                VALUES (%(code)s,%(name)s,%(address)s,%(phone)s) RETURNING id""",
     Model: """INSERT INTO car_models(make,model_name,model_year,daily_rate)
@@ -97,6 +110,8 @@ _INSERT = {
 }
 
 _UPDATE = {
+    Extra: """UPDATE extras SET name=%(name)s,unit_price=%(unit_price)s,is_active=%(is_active)s
+              WHERE id=%(id)s RETURNING id""",
     Branch: """UPDATE branches SET code=%(code)s, name=%(name)s, address=%(address)s,
                phone=%(phone)s WHERE id=%(id)s RETURNING id""",
     Model: """UPDATE car_models SET make=%(make)s, model_name=%(model_name)s,

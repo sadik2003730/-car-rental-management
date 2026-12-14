@@ -20,13 +20,11 @@ from PyQt6.QtWidgets import (
 from app.db.connection import DatabaseError
 from app.services.accounts import AccessDenied, Accounts
 from app.services.catalog import Branch, Catalog, Customer, Model, Vehicle
+from app.services.rentals import RentalError, Rentals
 from app.services.schedule import ISTANBUL, Maintenance, Reservation, Schedule, ScheduleError
 from app.ui.catalog import booking_status, grid, model_name, populate
-from app.ui.theme import button, label
-
-
-def stamp(value: datetime) -> str:
-    return value.astimezone(ISTANBUL).strftime("%d %b %Y  %H:%M")
+from app.ui.rentals import Pickup
+from app.ui.theme import button, label, stamp
 
 
 def date_field(value: QDateTime) -> QDateTimeEdit:
@@ -271,6 +269,10 @@ class SchedulePage(QWidget):
         self.change = button("Mark complete" if maintenance else "Reconfirm", "secondary")
         self.change.clicked.connect(self.resolve)
         actions.addWidget(self.change)
+        if not maintenance:
+            self.pickup = button("Pick up")
+            self.pickup.clicked.connect(self.open_pickup)
+            actions.addWidget(self.pickup)
         card.addLayout(actions)
         box.addWidget(frame, 1)
         self.notice = label("", "muted")
@@ -372,6 +374,12 @@ class SchedulePage(QWidget):
                 self.detail.setText(text)
         else:
             self.cancel.setEnabled(isinstance(row, Reservation) and row.status == "confirmed")
+            self.pickup.setEnabled(
+                isinstance(row, Reservation)
+                and row.status == "confirmed"
+                and not row.review_required
+                and not row.delayed
+            )
             self.change.setEnabled(
                 isinstance(row, Reservation) and row.review_required and not row.delayed
             )
@@ -400,6 +408,22 @@ class SchedulePage(QWidget):
             if row.id == saved:
                 self.table.selectRow(index)
                 break
+
+    def open_pickup(self) -> None:
+        row = self.selected()
+        if not isinstance(row, Reservation):
+            return
+        try:
+            dialog = Pickup(self, Rentals(self.service.accounts), row)
+        except AccessDenied as exc:
+            self.signed_out.emit(str(exc))
+            return
+        except (DatabaseError, RentalError) as exc:
+            self.load(message=str(exc))
+            return
+        dialog.exec()
+        self.load(message=dialog.message)
+        dialog.deleteLater()
 
     def cancel_booking(self) -> None:
         row = self.selected()

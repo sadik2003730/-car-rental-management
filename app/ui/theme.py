@@ -1,5 +1,8 @@
 """Common controls and the Route desktop palette."""
 
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QIcon, QPixmap
 from PyQt6.QtWidgets import QLabel, QLineEdit, QPushButton
@@ -64,6 +67,10 @@ PATHS = {
     "Administration": "M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 11l3 3 5-6",
     "Sign out": "M10 4H4v16h6 M9 12h12 M16 7l5 5-5 5",
 }
+
+
+def stamp(value: datetime) -> str:
+    return value.astimezone(ZoneInfo("Europe/Istanbul")).strftime("%d %b %Y  %H:%M")
 
 
 def icon(name: str) -> QIcon:

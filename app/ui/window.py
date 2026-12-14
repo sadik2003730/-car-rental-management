@@ -23,6 +23,7 @@ from app.services.accounts import AccessDenied, AccountError, Accounts, User
 from app.services.catalog import Catalog
 from app.ui.admin import AdminPage, UserEditor
 from app.ui.catalog import CatalogPage
+from app.ui.rentals import RentalsPage
 from app.ui.schedule import SchedulePage
 from app.ui.theme import PATHS, STYLE, button, icon, label, password_field
 
@@ -207,10 +208,17 @@ class Window(QMainWindow):
                         edit.clicked.connect(partial(self.edit_user, person))
                         page.table.setCellWidget(i, 4, edit)
                 self.page = page
-            elif name in ("Fleet", "Customers"):
-                catalog = CatalogPage(Catalog(self.accounts), customers=name == "Customers")
+            elif name in ("Fleet", "Customers", "Extras"):
+                catalog = CatalogPage(
+                    Catalog(self.accounts), customers=name == "Customers", extras=name == "Extras"
+                )
                 catalog.signed_out.connect(self.logout)
                 self.page = catalog
+            elif name in ("Rentals", "Payments"):
+                page = RentalsPage(self.accounts, payments=name == "Payments")
+                page.signed_out.connect(self.logout)
+                page.reservations_requested.connect(partial(self.navigate, "Reservations"))
+                self.page = page
             elif name in ("Reservations", "Maintenance"):
                 page = SchedulePage(self.accounts, maintenance=name == "Maintenance")
                 page.signed_out.connect(self.logout)

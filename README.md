@@ -6,6 +6,8 @@ A Python 3.14 and PyQt6 desktop for a trusted local university environment. Admi
 
 In **Reservations** or **Maintenance**, choose a branch and an Istanbul time interval, optionally filter by model, then click **Find available vehicles**. Select a vehicle and an existing customer or enter the work description. Use **Refresh** to check for delays. Complete maintenance with **Mark complete**. In **Reservations**, filter by **Review required** to reconfirm a usable booking or cancel it and book again.
 
+In **Extras**, add services and set one-time unit prices. In **Reservations**, select a confirmed booking during its interval and click **Pick up**. Confirm the mileage and any extra quantities. In **Rentals**, use **Return vehicle** to record the actual branch and odometer reading. **Rental details** shows the agreed prices. **Payments** lists returned rentals. Record the entire balance or a smaller amount. If the connection fails, retry in the same dialog or check **Payment history** before starting a new payment.
+
 ## Run the installed project
 
 Open PowerShell at the repository root. The local development and test baselines are already installed on the original workstation. Create the first development Admin **once**, then launch the desktop.
@@ -50,6 +52,8 @@ git status --short --untracked-files=all
 ```
 
 Run the integration suite alone on the empty test baseline. Most records roll back. The two-connection tests commit shared synthetic master data and one maintenance record, then remove their fixtures. Cleanup locks the maintenance table and verifies that only its own row exists before clearing it. An interrupted run may leave test fixtures. PostgreSQL identity sequences may advance. Run `.\.venv\Scripts\python.exe -B -m unittest tests.test_foundation -v` for offline checks.
+
+Rental and payment races use the PostgreSQL 17 client to create a disposable `race_<uuid>` schema in `car_rental_test` from the same tables and integrity scripts. This lets independent connections commit protected receipts. The suite removes its private schema on completion and checks that it is gone. No installed trigger is disabled.
 
 ## Project guide
 

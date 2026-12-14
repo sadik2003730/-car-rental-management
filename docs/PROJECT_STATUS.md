@@ -1,6 +1,6 @@
 # Project status
 
-**Phase 06 complete. Stop before Phase 07.** Read the [scheduling report](PHASE_06_REPORT.md) and [launch instructions](../README.md).
+**Phase 07 complete. Stop before Phase 08.** Read the [rentals and payments report](PHASE_07_REPORT.md) and [launch instructions](../README.md).
 
 ## Resume here
 
@@ -10,6 +10,7 @@
 
 ## Completed work
 
+- Phase 07 delivered pickup from Reservations, returns and charge details in Rentals, the Extras catalog and full or partial payments with history for both roles (OPS-02, OPS-05–07, ENG-04–05, SEC-02). [Rental services](../app/services/rentals.py) reuse vehicle locks and review flags. All 54 tests passed, including 18 new tests. Ruff, offscreen startup and both desktop roles passed. All 11 business and user tables were empty afterward, all 17 installed triggers were enabled and no race schema remained.
 - Phase 06 delivered shared availability, reservation creation, cancellation and review, maintenance scheduling, completion and per-vehicle history for Admin and Staff (OPS-03–04, OPS-08, ENG-04, SEC-02). No migration or new dependency. All 36 tests passed on the isolated test configuration, including two independent-connection races. Ruff and offscreen Qt checks passed. All 11 business and user tables were empty after testing. Booking and maintenance guards were enabled.
 - [Phase 05](PHASE_05_REPORT.md) delivered branch, model, vehicle and customer CRUD with search, filters and read-only customer history for both roles (OPS-01–02). No migration is required. All 24 tests passed, including 11 new tests. The test database was checked for leftover fixtures. Ruff and offscreen startup passed.
 - Phase 01 established project guidance, 32 traceable requirements, architecture, isolated configuration, package skeletons and development checks.
@@ -26,10 +27,11 @@
 
 ## Open issues and next steps
 
-- Await explicit Phase 07 approval for pickup, return, extras and settlement. Reuse the car lock, fresh conflict query and delay flagging in [scheduling queries](../app/repositories/schedule.py). Reject pickup during an ongoing delay or pending review. Apply the actual overrun window when returning a rental. Reserve the notes migration for Phase 08.
+- Await explicit Phase 08 approval for report screens, integration and the separate audited `rentals.internal_notes` migration. No installed schema changes or added dependencies in Phase 07. Demonstration data remains in Phase 09.
+- Pickup assumes a license valid through its expiry date in Istanbul. Payment retries reuse one UUID within the open dialog. After closing it or restarting, check payment history before creating a new request. The desktop records payment methods and amounts only.
 - Delay warnings reflect the latest list load. Use Refresh while a screen stays open. Completion records server time, flags actual overlaps and keeps expired bookings for manual cancellation. See the [scheduling service](../app/services/schedule.py).
 - The existing owner login is intentionally shared for this local exercise. Raw SQL bypasses employee authorization. No role changes were made. Separate privileges before wider deployment. Agree on operator recovery and shared work leads.
-- Tests expect a clean dedicated `car_rental_test` baseline. Never run them against development or in parallel. [Concurrency tests](../tests/test_booking_race.py) commit shared fixtures and verify ownership before cleanup. Check for synthetic leftovers after interruption.
+- Tests expect a clean dedicated `car_rental_test` baseline. Never run them against development or in parallel. [Booking races](../tests/test_booking_race.py) commit shared fixtures and verify ownership before cleanup. [Rental and payment races](../tests/test_rental_races.py) require PostgreSQL 17 psql and create a disposable private schema from the baseline tables and triggers for independent commits. Check for synthetic leftovers after interruption.
 
 ## Maintenance rule
 
