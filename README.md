@@ -2,7 +2,7 @@
 
 CENG454 Database Applications · Fall 2026–2027
 
-A Python 3.14 and PyQt6 desktop for a trusted local university environment. Phases 03–04 deliver the PostgreSQL baseline, sign-in, user management and administrative audit history. The dashboard and navigation reserve the remaining operational modules for future phases.
+A Python 3.14 and PyQt6 desktop for a trusted local university environment. Admin and Staff can manage branches, models and vehicles in **Fleet** and open a customer's read-only history under **Customers**. Add a branch and a model before registering a vehicle. Other operational modules are reserved for future phases.
 
 ## Run the installed project
 

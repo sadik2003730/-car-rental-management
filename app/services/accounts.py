@@ -104,6 +104,14 @@ class Accounts:
         with self._db.transaction() as conn:
             return self._actor(conn)
 
+    @contextmanager
+    def operation(self) -> Iterator[Connection]:
+        """Keep the active employee row locked for the entire operational use case."""
+        with self._db.transaction() as conn:
+            if self._actor(conn).role not in ROLES:
+                raise AccessDenied("An active Staff or Admin account is required.")
+            yield conn
+
     def list_users(self) -> list[User]:
         with self._db.transaction() as conn:
             self._actor(conn, admin=True)

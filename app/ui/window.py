@@ -20,7 +20,9 @@ from PyQt6.QtWidgets import (
 
 from app.db.connection import DatabaseError
 from app.services.accounts import AccessDenied, AccountError, Accounts, User
+from app.services.catalog import Catalog
 from app.ui.admin import AdminPage, UserEditor
+from app.ui.catalog import CatalogPage
 from app.ui.theme import PATHS, STYLE, button, icon, label, password_field
 
 ADMIN = ("User Management", "Administration")
@@ -204,6 +206,10 @@ class Window(QMainWindow):
                         edit.clicked.connect(partial(self.edit_user, person))
                         page.table.setCellWidget(i, 4, edit)
                 self.page = page
+            elif name in ("Fleet", "Customers"):
+                catalog = CatalogPage(Catalog(self.accounts), customers=name == "Customers")
+                catalog.signed_out.connect(self.logout)
+                self.page = catalog
             else:
                 self.page = self.overview(name)
         except (AccessDenied, DatabaseError) as exc:
@@ -249,9 +255,7 @@ class Window(QMainWindow):
                 actions.addStretch()
                 inner.addLayout(actions)
             else:
-                inner.addWidget(
-                    label("Your account is active. Rental tools are coming soon.", "muted")
-                )
+                inner.addWidget(label("Open Fleet or Customers to manage rental records.", "muted"))
         else:
             inner.addWidget(label("Coming soon", "subheading"))
             inner.addWidget(label(f"{name} will be available in a later release.", "muted"))

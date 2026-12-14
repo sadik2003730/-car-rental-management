@@ -74,9 +74,20 @@ def translate_errors() -> Iterator[None]:
     try:
         yield
     except psycopg.errors.UniqueViolation as exc:
-        if exc.diag.constraint_name == "users_username_key":
-            raise DatabaseError("That username is already taken.") from None
-        raise DatabaseError("A unique value is already in use.") from None
+        messages = {
+            "users_username_key": "That username is already taken.",
+            "branches_code_key": "That branch code is already in use.",
+            "car_models_make_model_name_model_year_key": "That make, model and year already exist.",
+            "cars_plate_key": "That license plate is already in use.",
+            "customers_license_number_key": "That driving license number is already in use.",
+        }
+        raise DatabaseError(
+            messages.get(exc.diag.constraint_name, "A unique value is already in use.")
+        ) from None
+    except psycopg.errors.ForeignKeyViolation:
+        raise DatabaseError(
+            "This record is still referenced or a selection no longer exists. Refresh and retry."
+        ) from None
     except psycopg.errors.UndefinedTable:
         raise DatabaseError("Run the database setup utility for this target first.") from None
     except psycopg.IntegrityError:

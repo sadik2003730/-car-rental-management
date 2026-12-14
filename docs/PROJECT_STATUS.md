@@ -1,6 +1,6 @@
 # Project status
 
-**Phases 03–04 complete. Stop before Phase 05.** Phase 02 was approved. Read the [combined report](PHASE_03_04_REPORT.md) and [launch instructions](../README.md).
+**Phase 05 complete. Stop before Phase 06.** Read the [fleet and customer report](PHASE_05_REPORT.md) and [launch instructions](../README.md).
 
 ## Resume here
 
@@ -10,6 +10,7 @@
 
 ## Completed work
 
+- Phase 05 delivered branch, model, vehicle and customer CRUD with search, filters and read-only customer history for both roles (OPS-01–02). No migration is required. All 24 tests passed, including 11 new tests. The test database was checked for leftover fixtures. Ruff and offscreen startup passed.
 - Phase 01 established project guidance, 32 traceable requirements, architecture, isolated configuration, package skeletons and development checks.
 - Phase 02 reviewed 13 tables, 87 columns and 15 FKs, cardinalities, optionality, normalization, indexes, transitions, historical prices, concurrency, account safeguards and privilege separation. The two diagram formats and relational catalog were checked together.
 - Phases 03–04 installed argon2-cffi 25.1.0 and baseline v1 in schema `rental` on both PostgreSQL 17.12 targets. Test validation preceded development. The 87 columns, 13 PKs, 15 FKs and five views matched. Setup and one ledger entry are present. No application accounts were seeded.
@@ -24,7 +25,7 @@
 
 ## Open issues and next steps
 
-- Await explicit approval for Phase 05 (fleet and customers). Operational screen entries are placeholders. Keep the separate notes migration for Phase 08. Synthetic demonstration data, report screens and end-to-end operational race tests are still future work.
+- Await explicit approval for Phase 06 (availability, reservations and maintenance). Keep the customer history views read-only. Rental, payment and report screens, demonstration data and full booking race tests remain future work. Reserve the notes migration for Phase 08.
 - The existing owner login is intentionally shared for this local exercise. Raw SQL bypasses employee authorization. No role changes were made. Separate privileges before wider deployment. Agree on operator recovery and shared work leads.
 - Tests expect a clean dedicated `car_rental_test` baseline. Never run them against development.
 
