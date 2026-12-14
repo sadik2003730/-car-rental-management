@@ -290,6 +290,20 @@ class RentalTests(ScheduleFixture):
                 self.assertTrue(dialog.result(), dialog.error.text())
                 window.nav["Payments"].click()
                 page = window.page
+                partial = Payment(page, self.rentals, page.visible[0])
+                partial.amount.setText("10.00")
+                partial.save.click()
+                self.assertTrue(partial.result(), partial.error.text())
+                page.load()
+                page.filter.setCurrentText("Partial")
+                self.assertEqual(
+                    page.visible[0].balance, row.daily_rate + 2 * self.extra.unit_price - 10
+                )
+                window.nav["Reports"].click()
+                window.page.report.setCurrentText("Outstanding balances")
+                self.assertEqual(window.page.table.rowCount(), 1)
+                window.nav["Payments"].click()
+                page = window.page
                 payment = Payment(page, self.rentals, page.visible[0])
                 key = payment.request_id
                 with patch.object(self.rentals, "pay", side_effect=DatabaseError("test")):
@@ -297,14 +311,19 @@ class RentalTests(ScheduleFixture):
                 self.assertFalse(payment.result())
                 payment.save.click()
                 self.assertTrue(payment.result(), payment.error.text())
-                self.assertEqual(self.rentals.history(row.id)[0].request_id, key)
+                self.assertIn(key, [p.request_id for p in self.rentals.history(row.id)])
                 page.load()
                 page.filter.setCurrentText("Paid")
                 page.table.selectRow(0)
                 self.assertFalse(page.action.isEnabled())
                 self.assertEqual(
-                    Details(page, self.rentals, page.visible[0], payments=True).table.rowCount(), 1
+                    Details(page, self.rentals, page.visible[0], payments=True).table.rowCount(), 2
                 )
+                window.nav["Reports"].click()
+                window.page.report.setCurrentText("Outstanding balances")
+                self.assertEqual(window.page.table.rowCount(), 0)
+                window.nav["Dashboard"].click()
+                self.assertEqual(window.page.values["Outstanding · TRY"].text(), "0.00")
             finally:
                 window.close()
                 app.processEvents()

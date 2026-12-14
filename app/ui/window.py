@@ -108,7 +108,8 @@ class Window(QMainWindow):
         self.accounts = accounts
         self.setStyleSheet(STYLE)
         self.setWindowTitle("Route  ·  Car rental management")
-        self.resize(1120, 760)
+        available = self.screen().availableGeometry()
+        self.resize(min(1120, available.width() - 32), min(760, available.height() - 64))
         self.setMinimumSize(900, 620)
         self.logout()
 

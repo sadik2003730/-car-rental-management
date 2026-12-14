@@ -20,6 +20,7 @@ from app.db.connection import DatabaseError
 from app.services.accounts import AccessDenied, Accounts
 from app.services.catalog import Branch, Catalog
 from app.services.reports import REPORTS, ReportError, Reports
+from app.services.schedule import ISTANBUL
 from app.ui.catalog import grid, populate
 from app.ui.theme import button, label, stamp
 
@@ -63,7 +64,7 @@ class DashboardPage(QWidget):
                 ("Upcoming bookings", stats.upcoming),
                 ("Overdue rentals", stats.overdue),
                 ("Outstanding · TRY", stats.outstanding),
-                ("Month revenue · TRY", stats.revenue),
+                (stats.as_of.strftime("%b revenue · TRY"), stats.revenue),
             ]
         ):
             card = QFrame()
@@ -137,7 +138,7 @@ class ReportsPage(QWidget):
         period.addWidget(self.range)
         self.start = QDateEdit()
         self.end = QDateEdit()
-        today = QDate.currentDate()
+        today = QDate(datetime.now(ISTANBUL).date())
         for name, field, value in [
             ("From", self.start, today.addMonths(-5)),
             ("Through", self.end, today),
@@ -156,6 +157,7 @@ class ReportsPage(QWidget):
         period.addStretch()
         box.addLayout(period)
         self.hint = label("", "muted")
+        self.hint.setWordWrap(True)
         box.addWidget(self.hint)
         frame = QFrame()
         frame.setObjectName("card")
@@ -211,9 +213,15 @@ class ReportsPage(QWidget):
         if result.unit == "overdue":
             self.summary.setText(f"{count} overdue {suffix}")
         else:
+            group = {
+                "Monthly revenue": "month",
+                "Popular car models": "model",
+                "Outstanding balances": "rental",
+                "Branch activity": "branch-month",
+            }[self.report.currentText()]
             self.summary.setText(
-                f"{display(result.total)} {result.unit}   ·   {count} "
-                + ("row" if count == 1 else "rows")
+                f"{display(result.total)} {result.unit}   ·   {count} {group}"
+                + ("" if count == 1 else "s")
             )
         populate(self.table, [[display(v) for v in row] for row in result.rows])
         if self.chart and result.rows:

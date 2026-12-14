@@ -1,19 +1,14 @@
 """User editor, audited schema upgrade and read-only audit history."""
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (
-    QAbstractItemView,
     QCheckBox,
     QComboBox,
     QDialog,
     QFrame,
     QHBoxLayout,
-    QHeaderView,
     QLineEdit,
     QMessageBox,
-    QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -28,6 +23,7 @@ from app.services.accounts import (
     Event,
     User,
 )
+from app.ui.catalog import grid, populate
 from app.ui.theme import button, label, password_field
 
 
@@ -195,26 +191,17 @@ class AdminPage(QWidget):
         card = QFrame()
         card.setObjectName("card")
         box = QVBoxLayout(card)
-        self.table = QTableWidget()
         headings = (
             ["Date & time", "Actor", "Action", "Account", "Details", "Outcome"]
             if audit
             else ["Display name", "Username", "Role", "Status", ""]
         )
-        self.table.setColumnCount(len(headings))
-        self.table.setHorizontalHeaderLabels(headings)
-        self.table.setShowGrid(False)
-        self.table.verticalHeader().setVisible(False)
+        self.table = grid(headings, 1 if audit else 0)
         self.table.verticalHeader().setDefaultSectionSize(55)
-        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        header = self.table.horizontalHeader()
-        header.setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        header.setMinimumSectionSize(94)
-        header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(1 if audit else 0, QHeaderView.ResizeMode.Stretch)
-        box.addWidget(self.table)
+        box.addWidget(self.table, 1)
+        self.empty = label("No matches. Clear the search or try another term.", "muted")
+        self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        box.addWidget(self.empty, 1)
         self.count = label("", "muted")
         box.addWidget(self.count)
         layout.addWidget(card, 1)
@@ -259,17 +246,7 @@ class AdminPage(QWidget):
                 [p.display_name, p.username, p.role, "Active" if p.is_active else "Inactive"]
                 for p in self.people
             ]
-        self.table.clearContents()
-        self.table.setRowCount(len(rows))
-        for row, values in enumerate(rows):
-            for col, value in enumerate(values):
-                item = QTableWidgetItem(value)
-                item.setToolTip(value)
-                if col == len(values) - 1:
-                    item.setForeground(
-                        QColor("#087768" if value in ("Active", "Success") else "#a34737")
-                    )
-                self.table.setItem(row, col, item)
+        populate(self.table, rows)
         self.filter_rows()
 
     def filter_rows(self) -> None:
@@ -283,6 +260,8 @@ class AdminPage(QWidget):
             )
             self.table.setRowHidden(row, not visible)
             count += int(visible)
+        self.empty.setVisible(count == 0)
+        self.table.setVisible(count > 0)
         self.count.setText(
             f"{count} of {self.table.rowCount()} " + ("events" if self.is_audit else "accounts")
         )

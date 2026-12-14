@@ -151,6 +151,47 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(catalog.records(Branch), [original])
         self.assertEqual(catalog.records(Vehicle), [])
 
+    def test_compact_lists_and_pickup_window(self) -> None:
+        load_demo(self.accounts)
+        with patch.dict(os.environ, QT_QPA_PLATFORM="offscreen"):
+            app = QApplication.instance() or QApplication([])
+            window = Window(self.accounts)
+            window.resize(900, 620)
+            window.show()
+            try:
+                window.login.username.setText("operator")
+                window.login.password.setText(self.secret)
+                window.login.submit.click()
+                window.nav["Customers"].click()
+                app.processEvents()
+                table = window.page.table
+                self.assertGreater(table.columnWidth(0), 120)
+                window.nav["Reservations"].click()
+                page = window.page
+                first = page.visible[:4]
+                page.filter.setCurrentText("Pickup window")
+                self.assertEqual(len(page.visible), 4)
+                self.assertEqual(page.visible, first)
+                page.table.selectRow(0)
+                self.assertTrue(page.pickup.isEnabled())
+                page.filter.setCurrentText("Confirmed")
+                self.assertFalse(page.pickup.isEnabled())
+                page.table.selectRow(4)
+                self.assertTrue(page.cancel.isEnabled())
+                self.assertFalse(page.pickup.isEnabled())
+                self.assertIn("Refresh", page.detail.text())
+                for name in ("User Management", "Administration"):
+                    window.nav[name].click()
+                    window.page.search.setText("no-matching-event-or-account")
+                    app.processEvents()
+                    self.assertTrue(window.page.empty.isVisible(), name)
+                    window.page.search.clear()
+                    app.processEvents()
+                    self.assertTrue(window.page.table.isVisible())
+            finally:
+                window.close()
+                app.processEvents()
+
     def test_all_pages_both_roles_and_filters(self) -> None:
         self.accounts.create("desk", "Test Desk", "Staff", self.secret)
         self.accounts.upgrade()

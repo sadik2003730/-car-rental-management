@@ -4,7 +4,7 @@
 
 - Read [the complete proposal](docs/project-proposal.pdf) and [the administrator addendum](docs/ADDITIONAL_REQUIREMENTS.md) before changing the project. Both are authoritative. AR-001 is mandatory. Preserve the originals.
 - Consult [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md) and [plan](docs/IMPLEMENTATION_PLAN.md). Trace work to requirement IDs and document unresolved choices as assumptions. Keep the register and design consistent when decisions change.
-- Work within the approved phase. Phase 08 is complete. Do not begin Phase 09 without explicit approval. Avoid unrelated edits, system changes, unapproved installations, commits and pushes. Preserve user changes.
+- Phase 09 completes the planned project. Obtain explicit scope for further changes. Avoid unrelated edits, system changes, unapproved installations, commits and pushes. Preserve user changes.
 - Read [project status](docs/PROJECT_STATUS.md) before work and update it during every subsequent phase with decisions, completed work, verification, remaining risks and the next approval boundary. Use the [approved decisions](docs/DESIGN_DECISIONS.md) and [schema](docs/RELATIONAL_SCHEMA.md). Keep both ER files synchronized with changes.
 
 ## Code and boundaries

@@ -2,11 +2,13 @@
 
 CENG454 Database Applications · Fall 2026–2027
 
+[Instructor demo and SQL checks](docs/DEMO_GUIDE.md) · [32 requirements](docs/REQUIREMENTS_VERIFICATION.md) · [Final report in Turkish](docs/FINAL_REPORT.md)
+
 A Python 3.14 and PyQt6 desktop for a trusted local university environment. Admin and Staff can manage branches, models and vehicles in **Fleet** and open a customer's read-only history under **Customers**. Add a branch and a model before registering a vehicle.
 
 In **Reservations** or **Maintenance**, choose a branch and an Istanbul time interval, optionally filter by model, then click **Find available vehicles**. Select a vehicle and an existing customer or enter the work description. Use **Refresh** to check for delays. Complete maintenance with **Mark complete**. In **Reservations**, filter by **Review required** to reconfirm a usable booking or cancel it and book again.
 
-In **Extras**, add services and set one-time unit prices. In **Reservations**, select a confirmed booking during its interval and click **Pick up**. Confirm the mileage and any extra quantities. In **Rentals**, use **Return vehicle** to record the actual branch and odometer reading. **Rental details** shows the agreed prices. **Payments** lists returned rentals. Record the entire balance or a smaller amount. If the connection fails, retry in the same dialog or check **Payment history** before starting a new payment.
+In **Extras**, add services and set one-time unit prices. In **Reservations**, refresh and filter by **Pickup window**. Select a confirmed booking and click **Pick up**. Confirm the mileage and any extra quantities. The service checks availability and the driver's license again. In **Rentals**, use **Return vehicle** at the original branch and record the odometer reading. **Rental details** shows the agreed prices. **Payments** lists returned rentals. Record the entire balance or a smaller amount. If the connection fails, retry in the same dialog or check **Payment history** before starting a new payment.
 
 ## Run the installed project
 
@@ -34,16 +36,43 @@ This commits synthetic records to development. Faker seed 454 fixes the generate
 
 ## Configure another checkout
 
-1. Use Windows PowerShell, Python 3.14, the project virtual environment and PostgreSQL **17** with its client at `C:\Program Files\PostgreSQL\17\bin\psql.exe`. Do not change PostgreSQL 14. On a fresh environment install the pinned dependencies with `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`.
-2. The two empty databases must already exist. Copy [.env.example](.env.example) to an ignored local `.env` only if absent. Keep the host, port and database names as supplied. Set `DB_USER` to `car_rental_user` and supply `DB_PASSWORD` privately. Process environment values take precedence. Never commit this file or include the password in a command.
-3. Run setup on test first. Proceed to development only after the suite succeeds.
+Use Windows PowerShell, Git, Python 3.14 and PostgreSQL **17** listening on 127.0.0.1 port 5433 with `C:\Program Files\PostgreSQL\17\bin\psql.exe`. Leave PostgreSQL 14 untouched. On a new machine clone the repository, then run the remaining commands from the project root.
+
+```powershell
+git clone https://github.com/sadik2003730/-car-rental-management.git car-rental-management
+Set-Location car-rental-management
+if (!(Test-Path .venv)) { py -3.14 -m venv .venv }
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Only on a new server without the project login or databases, a PostgreSQL administrator can provision them via `& 'C:\Program Files\PostgreSQL\17\bin\psql.exe' -X -h 127.0.0.1 -p 5433 -U postgres -d postgres -W`. At the psql prompt use the following commands once.
+
+```postgresql
+CREATE ROLE car_rental_user LOGIN;
+\password car_rental_user
+CREATE DATABASE car_rental_test OWNER car_rental_user;
+CREATE DATABASE car_rental_dev OWNER car_rental_user;
+\q
+```
+
+Edit the ignored local `.env` privately. Keep the host, port and database names from [.env.example](.env.example). Set `DB_USER` to `car_rental_user` and supply its `DB_PASSWORD`. Process environment values take precedence. Never commit this file or include a password in a command. Use a separate password for the application Admin.
+
+Run setup on test first. Stop on any error. Continue to development only after the suite succeeds.
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.setup_db --target test
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+```
+
+For the first installation in development, run these commands individually.
+
+```powershell
 .\.venv\Scripts\python.exe -m scripts.setup_db --target dev
 .\.venv\Scripts\python.exe -m scripts.create_admin
 .\.venv\Scripts\python.exe -m scripts.upgrade_db --target dev
+.\.venv\Scripts\python.exe -m app
 ```
 
 Setup checks the server, port, database and account before writing and again in psql. It installs the [baseline](sql/baseline.sql) atomically into the `rental` schema. Recognized v1 and v2 installations are skipped. A conflicting or unknown schema stops setup. Never drop objects to retry.
@@ -66,13 +95,11 @@ Run `scripts.create_admin` only on a fresh development installation. Choose a us
 git status --short --untracked-files=all
 ```
 
-Run the integration suite alone on the empty test baseline. Most records roll back. The two-connection tests commit shared synthetic master data and one maintenance record, then remove their fixtures. Cleanup locks the maintenance table and verifies that only its own row exists before clearing it. An interrupted run may leave test fixtures. PostgreSQL identity sequences may advance. Run `.\.venv\Scripts\python.exe -B -m unittest tests.test_foundation -v` for offline checks.
-
-Rental and payment races use the PostgreSQL 17 client to create a disposable `race_<uuid>` schema in `car_rental_test` from the same tables and integrity scripts. This lets independent connections commit protected receipts. The suite removes its private schema on completion and checks that it is gone. No installed trigger is disabled.
+Run the suite alone on an empty test v1 baseline. Normal fixtures roll back. PostgreSQL identity sequences can advance. Independent booking, Admin, rental and payment races use psql 17 to create disposable `race_<uuid>` schemas with the same tables and integrity scripts. They check removal on completion. Inspect for leftover test schemas after an interruption. No installed trigger is disabled. For offline checks run `.\.venv\Scripts\python.exe -B -m unittest tests.test_foundation -v`.
 
 ## Project guide
 
-- [Project status](docs/PROJECT_STATUS.md) · [Turkish implementation report](docs/PHASE_03_04_REPORT.md) · [Engineering instructions](AGENTS.md)
+- [Project status](docs/PROJECT_STATUS.md) · [Engineering instructions](AGENTS.md)
 - [Proposal](docs/project-proposal.pdf) · [Administrator addendum](docs/ADDITIONAL_REQUIREMENTS.md) · [Requirements](docs/REQUIREMENTS.md) · [Plan](docs/IMPLEMENTATION_PLAN.md)
 - [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DESIGN_DECISIONS.md) · [Database design](docs/DATABASE_DESIGN.md) · [Schema](docs/RELATIONAL_SCHEMA.md)
 - [Editable ER model](docs/ER_DIAGRAM.drawio) · [SVG](docs/ER_DIAGRAM.svg)

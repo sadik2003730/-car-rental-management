@@ -1,6 +1,6 @@
 # Project status
 
-**Phase 08 complete. Stop before Phase 09.** Read the [reporting and integration report](PHASE_08_REPORT.md) and [launch and demo commands](../README.md).
+**Phase 09 complete. Ready for instructor acceptance.** See the [final report](FINAL_REPORT.md), [verification matrix](REQUIREMENTS_VERIFICATION.md), [demo and SQL guide](DEMO_GUIDE.md) and [launch commands](../README.md).
 
 ## Resume here
 
@@ -9,6 +9,9 @@
 3. Open the [editable ER diagram](ER_DIAGRAM.drawio) in diagrams.net or view the [SVG](ER_DIAGRAM.svg). See the [Turkish review report](PHASE_02_REPORT.md) and [sequential plan](IMPLEMENTATION_PLAN.md).
 
 ## Completed work
+
+- Phase 09 reviewed all 32 requirements, refined compact layouts, account search feedback, pickup ordering and filters, report labels and keyboard actions. Booking races now share the isolated PostgreSQL fixture. Added tests for competing reservations, concurrent Admin changes and compact navigation. Extended the payment workflow through reporting.
+- Final validation on PostgreSQL 17.12 passed all 65 tests, Ruff lint and formatting, dependency checks, offscreen startup and 12 demonstration queries. All 11 user and operational tables were empty after rollback. All 17 application triggers and FK triggers were enabled. No unvalidated constraints or race schemas remained. Development data, schema and accounts were untouched in Phase 09.
 
 - Phase 08 delivered the database dashboard, all five reports with original branch and local month filters, authenticated notes upgrade and explicit Faker loader (REP-01–05, DDL-02, AR-001, SEC-04, QA-01–02). The approved Phase 08 scope brought demonstration data forward. No new dependencies.
 - Version 2 was validated on test first. The operator signed in privately to upgrade development. One matching successful audit event and ledger entry, all five views and the existing account were verified. Test stays at v1 with upgrades exercised inside rollback-only transactions. Baseline diagrams remain v1. See [schema delta](RELATIONAL_SCHEMA.md#version-2--rental-notes).
@@ -30,12 +33,12 @@
 
 ## Open issues and next steps
 
-- Await explicit Phase 09 approval for comprehensive final testing, visual polish and delivery preparation.
+- Walk through the instructor demo on the presentation computer, including Windows scaling, keyboard navigation and live role switching. Confirm individual team contributions. No further development phase is scheduled.
 - The demo was validated in rollback-only tests. It was not loaded into development during implementation. To persist it run `.\.venv\Scripts\python.exe -m scripts.load_demo --target dev --apply` with a Route Admin. The first load sets dates relative to Istanbul time. Replays skip existing data. Use Refresh after loading. Open rental notes are editable until return.
 - Pickup assumes a license valid through its expiry date in Istanbul. Payment retries reuse one UUID within the open dialog. After closing it or restarting, check payment history before creating a new request. The desktop records payment methods and amounts only.
 - Delay warnings reflect the latest list load. Use Refresh while a screen stays open. Completion records server time, flags actual overlaps and keeps expired bookings for manual cancellation. See the [scheduling service](../app/services/schedule.py).
 - The existing owner login is intentionally shared for this local exercise. Raw SQL bypasses employee authorization. No role changes were made. Separate privileges before wider deployment. Agree on operator recovery and shared work leads.
-- Tests expect a clean dedicated `car_rental_test` baseline. Never run them against development or in parallel. [Booking races](../tests/test_booking_race.py) commit shared fixtures and verify ownership before cleanup. [Rental and payment races](../tests/test_rental_races.py) require PostgreSQL 17 psql and create a disposable private schema from the baseline tables and triggers for independent commits. Check for synthetic leftovers after interruption.
+- Tests expect a clean dedicated `car_rental_test` baseline. Never run them against development or in parallel. [Shared race fixture](../tests/race_db.py) uses PostgreSQL 17 psql to isolate independent commits. After interruption inspect for leftover test schemas.
 
 ## Maintenance rule
 

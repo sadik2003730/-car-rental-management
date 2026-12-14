@@ -50,6 +50,7 @@ class ActionDialog(QDialog):
         cancel.clicked.connect(self.reject)
         actions.addWidget(cancel)
         self.save = button(action)
+        self.save.setDefault(True)
         self.save.clicked.connect(self.submit)
         actions.addWidget(self.save)
         box.addLayout(actions)
@@ -93,7 +94,7 @@ class Pickup(ActionDialog):
             self.body.addWidget(label("Extras   ·   Leave quantity at zero to skip", "muted"))
             table = grid(["Service", "TRY / unit", "Quantity"])
             table.setMinimumWidth(480)
-            table.setFixedHeight(min(282, 52 + 48 * len(self.offer.extras)))
+            table.setFixedHeight(min(244, 52 + 48 * len(self.offer.extras)))
             populate(table, [[e.name, f"{e.unit_price:,.2f}", ""] for e in self.offer.extras])
             for index, extra in enumerate(self.offer.extras):
                 field = QSpinBox()

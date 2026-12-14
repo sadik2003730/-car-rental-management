@@ -48,13 +48,13 @@ class Allocation(QDialog):
         self.setFixedWidth(540)
         box = QVBoxLayout(self)
         box.setContentsMargins(26, 24, 26, 24)
-        box.setSpacing(14)
+        box.setSpacing(10)
         box.addWidget(label(title, "heading"))
         box.addWidget(
             label("All times are local to Istanbul. Use the calendar or type a date.", "muted")
         )
         form = QFormLayout()
-        form.setSpacing(12)
+        form.setSpacing(10)
         box.addLayout(form)
         self.branch = QComboBox()
         self.model = QComboBox()
@@ -113,7 +113,12 @@ class Allocation(QDialog):
         self.reset()
 
     def select(self) -> None:
-        self.save.setEnabled(self.vehicle.currentData() is not None)
+        selected = self.vehicle.currentData() is not None
+        self.save.setEnabled(selected)
+        self.find.setDefault(not selected)
+        self.save.setDefault(selected)
+        if selected:
+            self.message.setText("Availability will be checked again when you save.")
 
     def reset(self) -> None:
         self.vehicle.clear()
@@ -185,6 +190,14 @@ class Allocation(QDialog):
         self.accept()
 
 
+def reservation_order(row: Reservation) -> tuple[int, float]:
+    if row.status != "confirmed":
+        return 3, -row.starts_at.timestamp()
+    if row.review_required or row.delayed:
+        return 1, row.starts_at.timestamp()
+    return (0 if row.in_window else 2), row.starts_at.timestamp()
+
+
 class SchedulePage(QWidget):
     signed_out = pyqtSignal(str)
 
@@ -208,7 +221,7 @@ class SchedulePage(QWidget):
         hint = (
             "Choose a plate to see its maintenance history."
             if maintenance
-            else "After a delay, reconfirm usable bookings or cancel and rebook."
+            else "Refresh to check pickup windows. After delays, reconfirm or rebook."
         )
         subtitle = label(hint + "   ·   Istanbul time", "muted")
         subtitle.setWordWrap(True)
@@ -237,6 +250,7 @@ class SchedulePage(QWidget):
             self.filter.addItems(
                 [
                     "All statuses",
+                    "Pickup window",
                     "Confirmed",
                     "Review required",
                     "Delay ongoing",
@@ -287,9 +301,12 @@ class SchedulePage(QWidget):
         try:
             if self.maintenance:
                 self.rows = self.service.maintenance()
+                self.rows.sort(key=lambda row: row.status not in ("Overdue", "In progress"))
                 choices = [(c.plate, c.id) for c in self.catalog.records(Vehicle)]
             else:
                 self.rows = self.service.reservations()
+                # Prioritize handovers and reviews without changing customer history order.
+                self.rows.sort(key=reservation_order)
                 choices = [(b.code, b.id) for b in self.catalog.records(Branch)]
         except AccessDenied as exc:
             if first:
@@ -335,7 +352,15 @@ class SchedulePage(QWidget):
                 extra = row.completion_notes or ""
             if self.scope.currentData() is not None and self.scope.currentData() != key:
                 continue
-            if self.filter.currentIndex() > 0 and self.filter.currentText() != values[-1]:
+            status = self.filter.currentText()
+            if status == "Pickup window":
+                if (
+                    not isinstance(row, Reservation)
+                    or not row.in_window
+                    or values[-1] != "Confirmed"
+                ):
+                    continue
+            elif self.filter.currentIndex() > 0 and status != values[-1]:
                 continue
             if query in " ".join([*values, extra]).casefold():
                 data.append(values)
@@ -346,7 +371,9 @@ class SchedulePage(QWidget):
         self.empty.setText(
             "No matches. Try another filter."
             if self.rows
-            else "No records yet. Use the button above to get started."
+            else "No maintenance history yet. Schedule maintenance to add the first job."
+            if self.maintenance
+            else "No reservations yet. Choose New reservation to find an available vehicle."
         )
         self.count.setText(f"{len(data)} of {len(self.rows)}")
         self.table.clearSelection()
@@ -377,6 +404,7 @@ class SchedulePage(QWidget):
             self.pickup.setEnabled(
                 isinstance(row, Reservation)
                 and row.status == "confirmed"
+                and row.in_window
                 and not row.review_required
                 and not row.delayed
             )
@@ -385,6 +413,13 @@ class SchedulePage(QWidget):
             )
             if isinstance(row, Reservation) and row.delayed:
                 self.detail.setText("Vehicle overdue. Wait for release or cancel and rebook.")
+            elif isinstance(row, Reservation) and row.status == "confirmed":
+                if row.review_required:
+                    self.detail.setText(
+                        "Review this booking before pickup. Reconfirm or cancel and rebook."
+                    )
+                elif not row.in_window:
+                    self.detail.setText("Refresh during the reservation interval to enable pickup.")
         self.detail.setVisible(bool(self.detail.text()))
 
     def create(self) -> None:

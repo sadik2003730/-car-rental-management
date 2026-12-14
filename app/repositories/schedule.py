@@ -30,6 +30,7 @@ class Reservation:
     status: str
     review_required: bool
     delayed: bool
+    in_window: bool
     rental_id: int | None
     picked_up_at: datetime | None
     due_at: datetime | None
@@ -123,6 +124,8 @@ def reservations(conn: Connection, customer_id: int | None = None) -> list[Reser
             """SELECT b.id,b.car_id,b.branch_id,s.name AS branch,s.code AS branch_code,
                u.full_name AS customer,c.plate,b.starts_at,b.ends_at,
                b.status,b.review_required,
+               b.starts_at <= statement_timestamp() AND statement_timestamp() < b.ends_at
+                   AS in_window,
                b.status='confirmed' AND (
                  EXISTS (SELECT FROM rentals r WHERE r.car_id=b.car_id
                          AND r.returned_at IS NULL AND r.due_at <= statement_timestamp()

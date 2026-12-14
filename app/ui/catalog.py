@@ -3,7 +3,7 @@
 from datetime import date
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QColor, QResizeEvent
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -61,9 +61,40 @@ def model_name(model: Model) -> str:
     return f"{model.make} {model.model_name} · {model.model_year}"
 
 
+class RecordTable(QTableWidget):
+    """Prefer horizontal scrolling to squeezing a name into the last few pixels."""
+
+    def __init__(self, columns: int, stretch: int) -> None:
+        super().__init__(0, columns)
+        self.stretch = stretch
+        self.setHorizontalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
+        self.setWordWrap(False)
+
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        super().resizeEvent(event)
+        header = self.horizontalHeader()
+        mode = QHeaderView.ResizeMode
+        narrow = self.columnCount() >= 5 and self.viewport().width() < 760
+        desired = mode.ResizeToContents if narrow else mode.Stretch
+        if header.sectionResizeMode(self.stretch) != desired:
+            header.setSectionResizeMode(self.stretch, desired)
+
+
 def grid(columns: list[str], stretch: int = 0) -> QTableWidget:
-    table = QTableWidget(0, len(columns))
+    table = RecordTable(len(columns), stretch)
     table.setHorizontalHeaderLabels(columns)
+    for index, title in enumerate(columns):
+        if "TRY" in title or title in (
+            "Mileage (km)",
+            "Total",
+            "Paid",
+            "Balance",
+            "Pickups",
+            "Quantity",
+        ):
+            table.horizontalHeaderItem(index).setTextAlignment(
+                Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+            )
     table.setShowGrid(False)
     table.verticalHeader().hide()
     table.verticalHeader().setDefaultSectionSize(48)
@@ -85,19 +116,17 @@ def populate(table: QTableWidget, rows: list[list[str]]) -> None:
         for j, value in enumerate(values):
             cell = QTableWidgetItem(value)
             cell.setToolTip(value)
-            if j == len(values) - 1 and table.horizontalHeaderItem(j).text() == "Status":
-                normal = (
-                    "Active",
-                    "Valid",
-                    "Returned",
-                    "Confirmed",
-                    "Completed",
-                    "Scheduled",
-                    "Open",
-                    "Paid",
-                    "Converted",
-                )
-                color = "#087768" if value in normal else "#ad532e"
+            header = table.horizontalHeaderItem(j)
+            if header.textAlignment():
+                cell.setTextAlignment(Qt.AlignmentFlag(header.textAlignment()))
+            if header.text() in ("Status", "Outcome"):
+                color = "#087768"
+                if value in ("Cancelled", "Inactive", "Converted"):
+                    color = "#556a80"
+                elif value in ("Overdue", "Expired", "Delay ongoing", "Denied", "Failed"):
+                    color = "#ad3147"
+                elif value in ("Review required", "Partial", "Unpaid", "Outstanding"):
+                    color = "#ad532e"
                 cell.setForeground(QColor(color))
             table.setItem(i, j, cell)
 

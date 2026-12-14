@@ -42,9 +42,11 @@ QPushButton#nav { background: transparent; text-align: left; font-weight: 500;
                    padding: 9px 12px; color: #d7e5ed; }
 QPushButton#nav:hover { background: #1c3d56; }
 QPushButton#nav:checked { background: #116560; color: white; font-weight: 600; }
-QLineEdit, QComboBox, QDateTimeEdit { background: white; padding: 10px; border: 1px solid #bfcedb;
-                        border-radius: 7px; selection-background-color: #126f6b; }
-QLineEdit:focus, QComboBox:focus, QDateTimeEdit:focus { border: 1px solid #097973; }
+QLineEdit, QComboBox, QDateTimeEdit, QPlainTextEdit {
+    background: white; padding: 10px; border: 1px solid #bfcedb;
+    border-radius: 7px; selection-background-color: #126f6b; }
+QLineEdit:focus, QComboBox:focus, QDateTimeEdit:focus, QPlainTextEdit:focus {
+    border: 1px solid #097973; }
 QComboBox QAbstractItemView { background: white; selection-background-color: #126f6b; }
 QTableWidget { background: white; border: 0; outline: 0;
                selection-background-color: #daf1ed; selection-color: #0e4849; }
