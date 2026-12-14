@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLineEdit,
+    QPlainTextEdit,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -230,9 +231,35 @@ class Details(QDialog):
                 label("No payments yet." if payments else "No extras selected.", "muted"), 1
             )
         box.addWidget(label(detail, "subheading"))
+        if not payments:
+            self.service = service
+            self.row = row
+            box.addWidget(label("Internal notes", "muted"))
+            self.notes = QPlainTextEdit(row.internal_notes or "")
+            self.notes.setMaximumHeight(78)
+            self.notes.setReadOnly(row.returned_at is not None)
+            self.notes.setPlaceholderText("No notes" if row.returned_at else "For staff use only")
+            box.addWidget(self.notes)
+        self.error = label("", "error")
+        box.addWidget(self.error)
+        actions = QHBoxLayout()
+        actions.addStretch()
         close = button("Close", "secondary")
-        close.clicked.connect(self.accept)
-        box.addWidget(close, alignment=Qt.AlignmentFlag.AlignRight)
+        close.clicked.connect(self.reject)
+        actions.addWidget(close)
+        if not payments and not row.returned_at:
+            self.save = button("Save notes")
+            self.save.clicked.connect(self.save_notes)
+            actions.addWidget(self.save)
+        box.addLayout(actions)
+
+    def save_notes(self) -> None:
+        try:
+            self.service.save_notes(self.row, self.notes.toPlainText())
+        except (AccessDenied, DatabaseError, RentalError) as exc:
+            self.error.setText(str(exc))
+            return
+        self.accept()
 
 
 class RentalsPage(QWidget):
@@ -376,7 +403,8 @@ class RentalsPage(QWidget):
         if row:
             try:
                 dialog = Details(self, self.service, row, payments=self.payments)
-                dialog.exec()
+                if dialog.exec():
+                    self.load(message="Internal notes saved.")
                 dialog.deleteLater()
             except AccessDenied as exc:
                 self.signed_out.emit(str(exc))

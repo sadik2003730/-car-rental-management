@@ -40,6 +40,7 @@ class Rental:
     paid: Decimal
     balance: Decimal | None
     overdue: bool
+    internal_notes: str | None
 
 
 @dataclass(frozen=True)
@@ -125,7 +126,8 @@ def rentals(conn: Connection, rental_id: int | None = None) -> list[Rental]:
                       u.full_name AS customer,r.picked_up_at,r.due_at,r.pickup_km,r.daily_rate,
                       c.mileage_km,r.returned_at,r.return_km,r.total_charge,p.paid,
                       r.total_charge-p.paid AS balance,
-                      r.returned_at IS NULL AND r.due_at<=statement_timestamp() AS overdue
+                      r.returned_at IS NULL AND r.due_at<=statement_timestamp() AS overdue,
+                      to_jsonb(r)->>'internal_notes' AS internal_notes
                FROM rentals r JOIN reservations b ON b.id=r.reservation_id
                JOIN branches s ON s.id=b.branch_id JOIN cars c ON c.id=r.car_id
                JOIN customers u ON u.id=b.customer_id
@@ -136,6 +138,16 @@ def rentals(conn: Connection, rental_id: int | None = None) -> list[Rental]:
                ORDER BY r.returned_at IS NULL DESC,r.picked_up_at DESC,r.id DESC""",
             (rental_id, rental_id),
         ).fetchall()
+
+
+def update_notes(conn: Connection, row: Rental, notes: str | None) -> bool:
+    result = conn.execute(
+        """UPDATE rentals SET internal_notes=%s
+           WHERE id=%s AND car_id=%s AND returned_at IS NULL
+             AND internal_notes IS NOT DISTINCT FROM %s""",
+        (notes, row.id, row.car_id, row.internal_notes),
+    )
+    return result.rowcount == 1
 
 
 def lines(conn: Connection, rental_id: int) -> list[Line]:

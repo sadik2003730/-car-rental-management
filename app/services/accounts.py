@@ -12,6 +12,7 @@ from psycopg import Connection
 
 from app.db.connection import Database, DatabaseError
 from app.repositories import accounts as repo
+from app.repositories import migrations
 from app.repositories.accounts import Event, User
 
 HASHER = PasswordHasher(type=Type.ID)
@@ -105,10 +106,10 @@ class Accounts:
             return self._actor(conn)
 
     @contextmanager
-    def operation_as_user(self) -> Iterator[tuple[Connection, int]]:
+    def operation_as_user(self, *, admin: bool = False) -> Iterator[tuple[Connection, int]]:
         """Keep the active employee row locked for the entire operational use case."""
         with self._db.transaction() as conn:
-            actor = self._actor(conn)
+            actor = self._actor(conn, admin=admin)
             if actor.role not in ROLES:
                 raise AccessDenied("An active Staff or Admin account is required.")
             yield conn, actor.id
@@ -129,7 +130,9 @@ class Accounts:
             return repo.history(conn)
 
     @contextmanager
-    def _change(self, action: str, target: int | None = None) -> Iterator[tuple[Connection, int]]:
+    def _change(
+        self, action: str, target: int | None = None, *, version: int | None = None
+    ) -> Iterator[tuple[Connection, int]]:
         actor_id = self._uid
         try:
             with self._db.transaction() as conn:
@@ -142,10 +145,18 @@ class Accounts:
                 try:
                     with self._db.transaction() as conn:
                         known = target if target and repo.by_id(conn, target) else None
-                        repo.record(conn, actor_id, action, known, outcome)
+                        repo.record(conn, actor_id, action, known, outcome, schema_version=version)
                 except DatabaseError:
                     raise DatabaseError("Change failed. Audit logging is unavailable.") from None
             raise
+
+    def upgrade(self) -> bool:
+        """Reauthorize and audit the reviewed upgrade inside its transaction."""
+        with self._change("upgrade", version=2) as (conn, actor):
+            if not migrations.apply_notes(conn, actor):
+                return False
+            repo.record(conn, actor, "upgrade", None, schema_version=2)
+            return True
 
     def create(self, username: str, name: str, role: str, password: str) -> User:
         # Avoid an expensive hash while holding account locks.

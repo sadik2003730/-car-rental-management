@@ -24,6 +24,7 @@ from app.services.catalog import Catalog
 from app.ui.admin import AdminPage, UserEditor
 from app.ui.catalog import CatalogPage
 from app.ui.rentals import RentalsPage
+from app.ui.reports import DashboardPage, ReportsPage
 from app.ui.schedule import SchedulePage
 from app.ui.theme import PATHS, STYLE, button, icon, label, password_field
 
@@ -223,8 +224,14 @@ class Window(QMainWindow):
                 page = SchedulePage(self.accounts, maintenance=name == "Maintenance")
                 page.signed_out.connect(self.logout)
                 self.page = page
+            elif name == "Reports":
+                page = ReportsPage(self.accounts)
+                page.signed_out.connect(self.logout)
+                self.page = page
             else:
-                self.page = self.overview(name)
+                dashboard = DashboardPage(self.accounts)
+                dashboard.navigate.connect(self.navigate)
+                self.page = dashboard
         except (AccessDenied, DatabaseError) as exc:
             self.logout(str(exc))
             return
@@ -241,40 +248,6 @@ class Window(QMainWindow):
         dialog.exec()
         dialog.deleteLater()
         self.navigate("User Management")
-
-    def overview(self, name: str) -> QWidget:
-        page = QWidget()
-        box = QVBoxLayout(page)
-        box.setContentsMargins(0, 0, 0, 0)
-        box.setSpacing(16)
-        box.addWidget(label(name, "heading"))
-        card = QFrame()
-        card.setObjectName("card")
-        inner = QVBoxLayout(card)
-        inner.setContentsMargins(25, 25, 25, 25)
-        inner.setSpacing(13)
-        if name == "Dashboard":
-            inner.addWidget(label("SIGNED IN  /  " + self.user.role.upper(), "caption"))
-            greeting = label(f"Welcome, {self.user.display_name}", "subheading")
-            greeting.setWordWrap(True)
-            inner.addWidget(greeting)
-            if self.user.role == "Admin":
-                inner.addWidget(label("Manage team access or review recent changes.", "muted"))
-                actions = QHBoxLayout()
-                for dest, title in zip(ADMIN, ("Manage users", "View audit log"), strict=True):
-                    btn = button(title, "secondary" if dest == "Administration" else "")
-                    btn.clicked.connect(partial(self.navigate, dest))
-                    actions.addWidget(btn)
-                actions.addStretch()
-                inner.addLayout(actions)
-            else:
-                inner.addWidget(label("Open Fleet or Customers to manage rental records.", "muted"))
-        else:
-            inner.addWidget(label("Coming soon", "subheading"))
-            inner.addWidget(label(f"{name} will be available in a later release.", "muted"))
-        box.addWidget(card)
-        box.addStretch()
-        return page
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.accounts.logout()

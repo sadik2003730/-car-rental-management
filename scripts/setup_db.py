@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 from app.db.connection import ROOT, TARGETS, Database, DatabaseError
+from app.repositories.migrations import version
 
 PSQL = Path(r"C:\Program Files\PostgreSQL\17\bin\psql.exe")
 
@@ -14,14 +15,11 @@ def installed(db: Database) -> bool:
     with db.transaction() as conn:
         if not conn.execute("SELECT to_regnamespace('rental')").fetchone()[0]:
             return False
-        version = conn.execute(
-            "SELECT version, name FROM rental.schema_migrations ORDER BY version"
-        ).fetchall()
         counts = conn.execute(
             """SELECT count(*) FILTER (WHERE relkind='r'), count(*) FILTER (WHERE relkind='v')
                FROM pg_class WHERE relnamespace='rental'::regnamespace"""
         ).fetchone()
-        if version != [(1, "baseline")] or counts != (13, 5):
+        if version(conn) not in (1, 2) or counts != (13, 5):
             raise DatabaseError("Unrecognized schema or version. Inspect it manually.")
         return True
 

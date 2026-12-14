@@ -1,4 +1,4 @@
-"""User editor and read-only audit history."""
+"""User editor, audited schema upgrade and read-only audit history."""
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor
@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QHeaderView,
     QLineEdit,
+    QMessageBox,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
@@ -28,6 +29,53 @@ from app.services.accounts import (
     User,
 )
 from app.ui.theme import button, label, password_field
+
+
+class UpgradeDialog(QDialog):
+    """Local administrator sign-in for the operator utility."""
+
+    def __init__(self, accounts: Accounts, database: str) -> None:
+        super().__init__()
+        self.accounts = accounts
+        self.setWindowTitle("Route · Administrator upgrade")
+        self.setFixedWidth(480)
+        box = QVBoxLayout(self)
+        box.setContentsMargins(26, 24, 26, 24)
+        box.setSpacing(12)
+        box.addWidget(label(database, "caption"))
+        box.addWidget(label("Enable rental notes", "heading"))
+        text = label(
+            "Sign in with your Route Admin account to install version 2. "
+            "This adds a nullable notes field and records the upgrade.",
+            "muted",
+        )
+        text.setWordWrap(True)
+        box.addWidget(text)
+        self.username = QLineEdit()
+        self.username.setPlaceholderText("Application Admin username")
+        self.password = password_field()
+        self.password.setPlaceholderText("Application password")
+        box.addWidget(self.username)
+        box.addWidget(self.password)
+        self.error = label("", "error")
+        self.error.setWordWrap(True)
+        box.addWidget(self.error)
+        submit = button("Sign in and upgrade")
+        submit.setDefault(True)
+        submit.clicked.connect(self.apply)
+        box.addWidget(submit)
+
+    def apply(self) -> None:
+        try:
+            self.accounts.login(self.username.text(), self.password.text())
+            self.accounts.upgrade()
+        except (DatabaseError, AccountError) as exc:
+            self.error.setText(str(exc))
+            return
+        finally:
+            self.password.clear()
+            self.accounts.logout()
+        self.accept()
 
 
 class UserEditor(QDialog):
@@ -136,7 +184,11 @@ class AdminPage(QWidget):
         actions.addWidget(self.search)
         self.refresh = button("Refresh", "secondary")
         actions.addWidget(self.refresh)
-        if not audit:
+        if audit:
+            self.upgrade = button("Upgrade to v2", "secondary")
+            self.upgrade.clicked.connect(self.apply_upgrade)
+            actions.addWidget(self.upgrade)
+        else:
             self.add_user = button("+   Add user")
             actions.addWidget(self.add_user)
         layout.addLayout(actions)
@@ -166,6 +218,26 @@ class AdminPage(QWidget):
         self.count = label("", "muted")
         box.addWidget(self.count)
         layout.addWidget(card, 1)
+
+    def apply_upgrade(self) -> None:
+        if (
+            QMessageBox.question(
+                self,
+                "Database upgrade",
+                "Apply version 2 to enable internal rental notes?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            != QMessageBox.StandardButton.Yes
+        ):
+            return
+        try:
+            changed = self.accounts.upgrade()
+            self.load()
+        except (AccountError, DatabaseError) as exc:
+            QMessageBox.warning(self, "Upgrade", str(exc))
+            return
+        self.count.setText("Version 2 installed." if changed else "Version 2 already installed.")
 
     def load(self) -> None:
         rows = []

@@ -1,6 +1,6 @@
 # Project status
 
-**Phase 07 complete. Stop before Phase 08.** Read the [rentals and payments report](PHASE_07_REPORT.md) and [launch instructions](../README.md).
+**Phase 08 complete. Stop before Phase 09.** Read the [reporting and integration report](PHASE_08_REPORT.md) and [launch and demo commands](../README.md).
 
 ## Resume here
 
@@ -10,6 +10,9 @@
 
 ## Completed work
 
+- Phase 08 delivered the database dashboard, all five reports with original branch and local month filters, authenticated notes upgrade and explicit Faker loader (REP-01–05, DDL-02, AR-001, SEC-04, QA-01–02). The approved Phase 08 scope brought demonstration data forward. No new dependencies.
+- Version 2 was validated on test first. The operator signed in privately to upgrade development. One matching successful audit event and ledger entry, all five views and the existing account were verified. Test stays at v1 with upgrades exercised inside rollback-only transactions. Baseline diagrams remain v1. See [schema delta](RELATIONAL_SCHEMA.md#version-2--rental-notes).
+- All 62 tests passed including eight new cases. Both roles navigated every permitted screen offscreen. Ruff and startup passed. The final test check found all 11 user and operational tables empty, all 17 installed triggers enabled and no leftover race schema.
 - Phase 07 delivered pickup from Reservations, returns and charge details in Rentals, the Extras catalog and full or partial payments with history for both roles (OPS-02, OPS-05–07, ENG-04–05, SEC-02). [Rental services](../app/services/rentals.py) reuse vehicle locks and review flags. All 54 tests passed, including 18 new tests. Ruff, offscreen startup and both desktop roles passed. All 11 business and user tables were empty afterward, all 17 installed triggers were enabled and no race schema remained.
 - Phase 06 delivered shared availability, reservation creation, cancellation and review, maintenance scheduling, completion and per-vehicle history for Admin and Staff (OPS-03–04, OPS-08, ENG-04, SEC-02). No migration or new dependency. All 36 tests passed on the isolated test configuration, including two independent-connection races. Ruff and offscreen Qt checks passed. All 11 business and user tables were empty after testing. Booking and maintenance guards were enabled.
 - [Phase 05](PHASE_05_REPORT.md) delivered branch, model, vehicle and customer CRUD with search, filters and read-only customer history for both roles (OPS-01–02). No migration is required. All 24 tests passed, including 11 new tests. The test database was checked for leftover fixtures. Ruff and offscreen startup passed.
@@ -27,7 +30,8 @@
 
 ## Open issues and next steps
 
-- Await explicit Phase 08 approval for report screens, integration and the separate audited `rentals.internal_notes` migration. No installed schema changes or added dependencies in Phase 07. Demonstration data remains in Phase 09.
+- Await explicit Phase 09 approval for comprehensive final testing, visual polish and delivery preparation.
+- The demo was validated in rollback-only tests. It was not loaded into development during implementation. To persist it run `.\.venv\Scripts\python.exe -m scripts.load_demo --target dev --apply` with a Route Admin. The first load sets dates relative to Istanbul time. Replays skip existing data. Use Refresh after loading. Open rental notes are editable until return.
 - Pickup assumes a license valid through its expiry date in Istanbul. Payment retries reuse one UUID within the open dialog. After closing it or restarting, check payment history before creating a new request. The desktop records payment methods and amounts only.
 - Delay warnings reflect the latest list load. Use Refresh while a screen stays open. Completion records server time, flags actual overlaps and keeps expired bookings for manual cancellation. See the [scheduling service](../app/services/schedule.py).
 - The existing owner login is intentionally shared for this local exercise. Raw SQL bypasses employee authorization. No role changes were made. Separate privileges before wider deployment. Agree on operator recovery and shared work leads.

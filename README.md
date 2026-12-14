@@ -10,16 +10,27 @@ In **Extras**, add services and set one-time unit prices. In **Reservations**, s
 
 ## Run the installed project
 
-Open PowerShell at the repository root. The local development and test baselines are already installed on the original workstation. Create the first development Admin **once**, then launch the desktop.
+Open PowerShell at the repository root. The original workstation already has a development Admin and schema v2. Launch the application with the following command.
 
 ```powershell
-.\.venv\Scripts\python.exe -m scripts.create_admin
 .\.venv\Scripts\python.exe -m app
 ```
 
-Use an interactive terminal. Choose a username of 3–64 letters (a–z), digits, dots, hyphens or underscores, enter a display name and confirm a hidden password of at least 12 characters. There are no default accounts. Bootstrap refuses a nonempty users table. On later runs use only the second command.
+**Dashboard** shows current fleet counts, open rentals including overdue ones, future bookings, maintenance, outstanding TRY and current-month revenue. Use **Refresh** for a new snapshot. **Reports** supports all branches or a single original pickup branch and inclusive Istanbul months. The filter uses payment date for revenue, pickup for popularity and branch activity, due date for overdue rentals and return date for outstanding balances.
+
+**Rentals → Rental details** lets staff edit internal notes until return. Notes remain readable afterward. Avoid putting credentials or sensitive personal information in notes.
 
 Sign in with the application account. Admins can add users, edit usernames and display names, assign roles and change the **Account active** checkbox in **User Management**. **Administration** shows searchable audit history in Istanbul time. Staff do not have these controls. Sign out before leaving the workstation.
+
+## Optional demonstration data
+
+Run once in an interactive PowerShell terminal and sign in with a Route Admin when prompted.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.load_demo --target dev --apply
+```
+
+This commits synthetic records to development. Faker seed 454 fixes the generated identities. Dates are relative to the first load so four bookings are ready for pickup immediately. Search for plates containing DEMO. Expect 4 branches, 15 models, 60 cars, 100 customers, 150 reservations, 80 rentals, 8 extra services, 70 receipts and 16 maintenance records. Another run detects the first immutable demo receipt and skips the import. It does not reset dates. A conflicting existing identifier aborts the entire transaction. No accounts are created or replaced. There is no automatic reset.
 
 ## Configure another checkout
 
@@ -31,9 +42,13 @@ Sign in with the application account. Admins can add users, edit usernames and d
 .\.venv\Scripts\python.exe -m scripts.setup_db --target test
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
 .\.venv\Scripts\python.exe -m scripts.setup_db --target dev
+.\.venv\Scripts\python.exe -m scripts.create_admin
+.\.venv\Scripts\python.exe -m scripts.upgrade_db --target dev
 ```
 
-Setup checks the server, port, database and account before writing and again in psql. It installs the [baseline](sql/baseline.sql) atomically into the `rental` schema. A recognized version 1 installation is skipped. A conflicting or unknown schema stops setup. Never drop objects to retry. The desktop does not run DDL.
+Setup checks the server, port, database and account before writing and again in psql. It installs the [baseline](sql/baseline.sql) atomically into the `rental` schema. Recognized v1 and v2 installations are skipped. A conflicting or unknown schema stops setup. Never drop objects to retry.
+
+Run `scripts.create_admin` only on a fresh development installation. Choose a username of 3–64 letters (a–z), digits, dots, hyphens or underscores and a password of at least 12 characters. There are no default accounts. The upgrade command opens a private application Admin sign-in. **Administration → Upgrade to v2** runs the same audited [migration](sql/migrations/002_rental_notes.sql). Repeat execution checks the ledger without adding a second column or success event. Startup never runs DDL. The dedicated test baseline stays on v1 and exercises v2 in rollback-only transactions.
 
 | Purpose | Endpoint | Database |
 |---|---|---|

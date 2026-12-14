@@ -6,8 +6,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID
 
 from app.db.connection import DuplicateRequest
+from app.repositories import migrations, schedule
 from app.repositories import rentals as repo
-from app.repositories import schedule
 from app.repositories.rentals import Line, Receipt, Rental, Terms
 from app.services.accounts import Accounts
 from app.services.catalog import CatalogError, Extra, money
@@ -133,6 +133,16 @@ class Rentals:
     def rentals(self) -> list[Rental]:
         with self.accounts.operation() as conn:
             return repo.rentals(conn)
+
+    def save_notes(self, row: Rental, text: str) -> None:
+        with self.accounts.operation() as conn:
+            if migrations.version(conn) < 2:
+                raise RentalError("Ask an Admin to apply the rental notes upgrade.")
+            schedule.lock_car(conn, row.car_id)
+            if not repo.lock_rental(conn, row.id, row.car_id) or not repo.update_notes(
+                conn, row, text.strip() or None
+            ):
+                raise RentalError("Rental closed or notes changed. Refresh and try again.")
 
     def lines(self, rental_id: int) -> list[Line]:
         with self.accounts.operation() as conn:

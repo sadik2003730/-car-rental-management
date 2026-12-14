@@ -108,12 +108,23 @@ def record(
     new_role: str | None = None,
     old_active: bool | None = None,
     new_active: bool | None = None,
+    schema_version: int | None = None,
 ) -> None:
     conn.execute(
         """INSERT INTO admin_audit_log
-           (actor_id, action, target_user_id, outcome, old_role, new_role, old_active, new_active)
-           VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
-        (actor, action, target, outcome, old_role, new_role, old_active, new_active),
+           (actor_id,action,target_user_id,outcome,old_role,new_role,old_active,new_active,
+            schema_version) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+        (
+            actor,
+            action,
+            target,
+            outcome,
+            old_role,
+            new_role,
+            old_active,
+            new_active,
+            schema_version,
+        ),
     )
 
 

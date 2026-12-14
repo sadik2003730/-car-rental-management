@@ -231,6 +231,6 @@ Restrict action to the rows below and outcome to success, denied or failed. Use 
 
 Only setup and upgrade carry a version. Check the affected user values against the actual transition in the restricted writer. No role or activation action can be disguised as edit_user. A failed setup before a usable schema exists goes to sanitized operator diagnostics.
 
-## Deferred schema change
+## Version 2 · Rental notes
 
-DDL-02 is a later, versioned ALTER TABLE migration adding nullable `rentals.internal_notes` of type text without a required default or backfill. Keep it out of baseline DDL, both diagrams and baseline views. Verify old rentals and the audit trail before and after upgrade.
+The separate [DDL-02 migration](../sql/migrations/002_rental_notes.sql) adds nullable `rentals.internal_notes` of type text without a default or backfill. Version 2 has 88 columns across the same 13 tables. Both diagrams and baseline DDL still describe v1. The five views are unchanged. Open rentals allow notes updates. The existing history trigger protects closed rentals.
