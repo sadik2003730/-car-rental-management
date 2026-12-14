@@ -1,6 +1,6 @@
 # Desktop application architecture
 
-This is a design for future phases. The current packages contain only initialization docstrings. See the [requirements and assumptions](REQUIREMENTS.md) and [database contract](DATABASE_DESIGN.md).
+This is a design for future phases. The current packages contain only initialization docstrings. See the [requirements and decisions](REQUIREMENTS.md) and [database contract](DATABASE_DESIGN.md).
 
 ## Responsibility and dependency direction
 
@@ -22,7 +22,7 @@ A future composition root will construct configuration, connection factories, re
 
 ## Identity, roles and system operations
 
-AR-001 and SEC-01–05 apply to the desktop and command-line entry points. Proposed permissions follow A5. Deny any action absent from the policy.
+AR-001 and SEC-01–05 apply to the desktop and command-line entry points. Permissions follow A5. Deny any action absent from the policy.
 
 | Operation | Anonymous | Staff | Admin |
 |---|---|---|---|
@@ -42,7 +42,22 @@ AR-001 and SEC-01–05 apply to the desktop and command-line entry points. Propo
 
 **Audit.** Write successful user and system changes with actor, target, action, safe before/after fields, time and outcome in the same transaction. Roll back changes on audit failure. After rollback record denied or failed administrative attempts in an independent short transaction where possible. Report audit unavailability through sanitized operator diagnostics. Never expose password hashes, license values, connection strings or raw SQL parameters in logs. For an upgrade, the authorized operator utility must use a reviewed script, verify the actor's current rights in the execution transaction and record the version and audit event before commit. A failed first installation may only have operator diagnostics if no schema exists.
 
-**Trust boundary.** The desktop connects directly to PostgreSQL. Service checks govern application calls. Anyone with the database login and sufficient grants can issue SQL independently. Restrict distribution of credentials, review least-privilege runtime and setup grants before deployment and keep privileged credentials outside normal GUI configuration. The existing local login's grants have not been assumed or changed.
+## Database ownership and least privilege
+
+The project identifies `car_rental_user` as the existing database owner. This is an ownership fact supplied for design review, not a runtime credential or a live catalog finding. No grants or role memberships were inspected or changed. The owner is a trusted administrative principal. Simply revoking grants from an owner is insufficient to remove its inherent power over owned objects. Database ownership and ownership of individual tables, schemas and functions must be checked separately. See [PostgreSQL privileges](https://www.postgresql.org/docs/17/ddl-priv.html).
+
+For a small local deployment retain the existing owner for controlled provisioning only. Do not distribute its password or use it as the desktop login. In a later authorized setup, inventory actual owners, effective grants including PUBLIC and inherited memberships, and the ability to assume other roles for **each** database. Provision a dedicated application schema. Prefer a non-login schema/object owner and a separate operator allowed to assume that role only for reviewed setup and upgrades. If extra owner roles are unavailable, use the current owner solely from the controlled operator utility until separation is provisioned. Block normal runtime use of owner credentials.
+
+| Principal | Intended privileges | Explicit limits |
+|---|---|---|
+| Provisioning or migration operator | Target-specific administrative connection, reviewed schema changes and bootstrap through the operator tool | Credentials supplied separately at execution time. No automatic upgrade at desktop startup. Admin approval alone cannot confer PostgreSQL privileges. |
+| Runtime login per environment | CONNECT only to its target, USAGE on the application schema, approved read projections and EXECUTE on narrowly scoped authentication and operational routines | No object ownership, owner membership, DDL, role administration, blanket table rights, raw hash listing, ledger or audit access. No unrestricted writes to scheduling, payments or accounts. |
+| Account administration operator | Separate restricted connection for approved Admin operations, specific user management routines and read-only audit projection | No arbitrary DDL, bootstrap, audit editing or direct account DML. Staff sessions cannot obtain this connection. |
+| Non-login routine owners | Only the underlying table, column and identity sequence privileges each routine needs, including row-lock rights and append-only event writes | Never superuser. Separate audit append from audit review. No permission to change existing audit rows. |
+
+Use explicit access lists for existing and future objects, including function EXECUTE. Remove unintended PUBLIC grants in the target scope after impact review. Protect writable schemas, qualify object names and pin privileged routine search paths to trusted schemas with pg_temp last. Grant only reviewed entry points in the same transaction that creates them. See [PostgreSQL function security](https://www.postgresql.org/docs/17/sql-createfunction.html). The service still owns authorization, validation, calculations and transaction scope. Repositories issue handwritten parameterized calls on its connection. Restricted routines enforce write invariants and necessary locked reads. A narrow sign-in lookup may return one encoded hash to the trusted verifier. Do not grant bulk access. Provide a dedicated path for denied event recording without allowing fabricated successes.
+
+**Trust boundary.** Service actor checks do not establish an independent PostgreSQL identity on a shared desktop connection. An operator must supply separately held credentials for privileged work, never selected by an untrusted role string or bundled in the UI. For untrusted clients, move privileged operations and password verification behind a trusted service or use individually authenticated database identities before deployment. Owners can still override controls. Verify effective privileges with positive and negative tests in the test environment before release.
 
 ## Data access and consistency
 
@@ -55,11 +70,11 @@ AR-001 and SEC-01–05 apply to the desktop and command-line entry points. Propo
 |---|---|
 | Reserve, cancel, schedule or complete maintenance | Lock car, then existing child if any. Recheck state in a new statement and write one transition. |
 | Pick up | Lock car, reservation and selected catalog rows. Recheck conflicts, mark converted, create rental and price snapshots, update mileage. |
-| Return | Lock car and rental, verify mileage and open status, compute from frozen prices, close rental and update car. |
-| Receive payment | Lock rental, recompute remaining amount, check request ID, insert receipt. |
+| Return | Lock car and rental, verify original branch, nondecreasing mileage and open status, compute from frozen prices, close rental and update car. |
+| Receive payment | Lock rental, reconcile request ID first, then validate balance and insert only a new receipt. |
 | Manage accounts | Serialize account changes before actor and target row locks. Apply changes together with audit. |
 
-The [scheduling protocol](DATABASE_DESIGN.md#cross-table-scheduling-protocol) specifies intervals, late returns and concurrent outcomes. Use Decimal throughout. Keep SQL and Python calculations consistent with A3. Validate invariants spanning rows inside the transaction, with database constraints as a second check.
+The [scheduling protocol](DATABASE_DESIGN.md#cross-table-scheduling-protocol) specifies intervals, late returns and concurrent outcomes. Use Decimal and ROUND_HALF_UP to two places for TRY. See the [approved rules](DESIGN_DECISIONS.md). Keep SQL and Python calculations consistent with A3. Validate invariants spanning rows inside the transaction, with database constraints as a second check.
 
 ## Error handling
 

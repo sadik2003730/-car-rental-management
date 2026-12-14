@@ -1,0 +1,452 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2200 1580" width="2200" height="1580">
+  <title>Car Rental Management | PostgreSQL 17 relational model</title>
+  <desc>Thirteen tables. Cardinality labels count rows at the adjacent end. Question marks indicate nullable fields.</desc>
+  <rect width="2200" height="1580" fill="#F5F8FC" />
+  <text x="50" y="66.78" fill="#122E48" font-family="Arial, sans-serif" font-size="42" font-weight="700" text-anchor="start">Car rental management</text>
+  <text x="52" y="110.14" fill="#455E74" font-family="Arial, sans-serif" font-size="21" font-weight="400" text-anchor="start">PostgreSQL 17    /    Relational model    /    13 tables    /    15 foreign keys</text>
+  <rect x="1230" y="62" width="12" height="22" fill="#086766" stroke="none" />
+  <text x="1253" y="79.12" fill="#086766" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start">Fleet &amp; customers</text>
+  <rect x="1465" y="62" width="12" height="22" fill="#234E92" stroke="none" />
+  <text x="1488" y="79.12" fill="#234E92" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start">Bookings</text>
+  <rect x="1700" y="62" width="12" height="22" fill="#8F441B" stroke="none" />
+  <text x="1723" y="79.12" fill="#8F441B" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start">Charges</text>
+  <rect x="1935" y="62" width="12" height="22" fill="#664397" stroke="none" />
+  <text x="1958" y="79.12" fill="#664397" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start">Administration</text>
+  <rect x="50" y="140" width="2100" height="2" fill="#CFDCE8" stroke="none" />
+  <g id="car_models" transform="translate(50 180)">
+    <rect x="0" y="0" width="420" height="210" fill="#FFFFFF" stroke="#BBCDDC" />
+    <rect x="0" y="0" width="420" height="49" fill="#086766" stroke="none" />
+    <text x="15" y="31.98" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">car_models</text>
+    <text x="12" y="70.1" fill="#086766" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">PK</text>
+    <text x="90" y="70.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">id</text>
+    <text x="406" y="70.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <rect x="1" y="80" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="100.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">make</text>
+    <text x="406" y="100.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <text x="90" y="130.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">model_name</text>
+    <text x="406" y="130.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <rect x="1" y="140" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="160.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">model_year</text>
+    <text x="406" y="160.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">smallint</text>
+    <text x="90" y="190.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">daily_rate</text>
+    <text x="406" y="190.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">numeric(12,2)</text>
+  </g>
+  <g id="cars" transform="translate(610 180)">
+    <rect x="0" y="0" width="420" height="240" fill="#FFFFFF" stroke="#BBCDDC" />
+    <rect x="0" y="0" width="420" height="49" fill="#086766" stroke="none" />
+    <text x="15" y="31.98" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">cars</text>
+    <text x="12" y="70.1" fill="#086766" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">PK</text>
+    <text x="90" y="70.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">id</text>
+    <text x="406" y="70.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <rect x="1" y="80" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="12" y="100.1" fill="#086766" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">FK</text>
+    <text x="90" y="100.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">branch_id</text>
+    <text x="406" y="100.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <text x="12" y="130.1" fill="#086766" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">FK</text>
+    <text x="90" y="130.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">model_id</text>
+    <text x="406" y="130.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <rect x="1" y="140" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="12" y="160.1" fill="#086766" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">UQ</text>
+    <text x="90" y="160.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">plate</text>
+    <text x="406" y="160.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <text x="90" y="190.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">mileage_km</text>
+    <text x="406" y="190.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">integer</text>
+    <rect x="1" y="200" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="220.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">is_active</text>
+    <text x="406" y="220.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">boolean</text>
+  </g>
+  <g id="maintenance_records" transform="translate(1170 180)">
+    <rect x="0" y="0" width="420" height="270" fill="#FFFFFF" stroke="#BBCDDC" />
+    <rect x="0" y="0" width="420" height="49" fill="#086766" stroke="none" />
+    <text x="15" y="31.98" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">maintenance_records</text>
+    <text x="12" y="70.1" fill="#086766" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">PK</text>
+    <text x="90" y="70.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">id</text>
+    <text x="406" y="70.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <rect x="1" y="80" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="12" y="100.1" fill="#086766" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">FK</text>
+    <text x="90" y="100.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">car_id</text>
+    <text x="406" y="100.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <text x="90" y="130.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">starts_at</text>
+    <text x="406" y="130.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">timestamptz</text>
+    <rect x="1" y="140" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="160.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">ends_at</text>
+    <text x="406" y="160.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">timestamptz</text>
+    <text x="90" y="190.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">description</text>
+    <text x="406" y="190.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <rect x="1" y="200" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="220.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">completed_at</text>
+    <text x="406" y="220.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">timestamptz?</text>
+    <text x="90" y="250.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">completion_notes</text>
+    <text x="406" y="250.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text?</text>
+  </g>
+  <g id="extras" transform="translate(1730 180)">
+    <rect x="0" y="0" width="420" height="180" fill="#FFFFFF" stroke="#BBCDDC" />
+    <rect x="0" y="0" width="420" height="49" fill="#8F441B" stroke="none" />
+    <text x="15" y="31.98" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">extras</text>
+    <text x="12" y="70.1" fill="#8F441B" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">PK</text>
+    <text x="90" y="70.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">id</text>
+    <text x="406" y="70.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <rect x="1" y="80" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="12" y="100.1" fill="#8F441B" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">UQ</text>
+    <text x="90" y="100.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">name</text>
+    <text x="406" y="100.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <text x="90" y="130.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">unit_price</text>
+    <text x="406" y="130.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">numeric(12,2)</text>
+    <rect x="1" y="140" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="160.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">is_active</text>
+    <text x="406" y="160.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">boolean</text>
+  </g>
+  <g id="branches" transform="translate(50 540)">
+    <rect x="0" y="0" width="420" height="210" fill="#FFFFFF" stroke="#BBCDDC" />
+    <rect x="0" y="0" width="420" height="49" fill="#086766" stroke="none" />
+    <text x="15" y="31.98" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">branches</text>
+    <text x="12" y="70.1" fill="#086766" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">PK</text>
+    <text x="90" y="70.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">id</text>
+    <text x="406" y="70.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <rect x="1" y="80" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="12" y="100.1" fill="#086766" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">UQ</text>
+    <text x="90" y="100.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">code</text>
+    <text x="406" y="100.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <text x="90" y="130.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">name</text>
+    <text x="406" y="130.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <rect x="1" y="140" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="160.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">address</text>
+    <text x="406" y="160.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <text x="90" y="190.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">phone</text>
+    <text x="406" y="190.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text?</text>
+  </g>
+  <g id="reservations" transform="translate(610 540)">
+    <rect x="0" y="0" width="420" height="360" fill="#FFFFFF" stroke="#BBCDDC" />
+    <rect x="0" y="0" width="420" height="49" fill="#234E92" stroke="none" />
+    <text x="15" y="31.98" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">reservations</text>
+    <text x="12" y="70.1" fill="#234E92" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">PK</text>
+    <text x="90" y="70.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">id</text>
+    <text x="406" y="70.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <rect x="1" y="80" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="12" y="100.1" fill="#234E92" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">FK</text>
+    <text x="90" y="100.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">car_id</text>
+    <text x="406" y="100.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <text x="12" y="130.1" fill="#234E92" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">FK</text>
+    <text x="90" y="130.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">customer_id</text>
+    <text x="406" y="130.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <rect x="1" y="140" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="12" y="160.1" fill="#234E92" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">FK</text>
+    <text x="90" y="160.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">branch_id</text>
+    <text x="406" y="160.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <text x="90" y="190.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">starts_at</text>
+    <text x="406" y="190.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">timestamptz</text>
+    <rect x="1" y="200" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="220.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">ends_at</text>
+    <text x="406" y="220.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">timestamptz</text>
+    <text x="90" y="250.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">status</text>
+    <text x="406" y="250.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <rect x="1" y="260" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="280.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">created_at</text>
+    <text x="406" y="280.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">timestamptz</text>
+    <text x="90" y="310.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">cancelled_at</text>
+    <text x="406" y="310.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">timestamptz?</text>
+    <rect x="1" y="320" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="340.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">review_required</text>
+    <text x="406" y="340.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">boolean</text>
+  </g>
+  <g id="rentals" transform="translate(1170 540)">
+    <rect x="0" y="0" width="420" height="360" fill="#FFFFFF" stroke="#BBCDDC" />
+    <rect x="0" y="0" width="420" height="49" fill="#234E92" stroke="none" />
+    <text x="15" y="31.98" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">rentals</text>
+    <text x="12" y="70.1" fill="#234E92" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">PK</text>
+    <text x="90" y="70.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">id</text>
+    <text x="406" y="70.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <rect x="1" y="80" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="12" y="100.1" fill="#234E92" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">FK+UQ</text>
+    <text x="90" y="100.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">reservation_id</text>
+    <text x="406" y="100.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <text x="12" y="130.1" fill="#234E92" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">FK²</text>
+    <text x="90" y="130.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">car_id</text>
+    <text x="406" y="130.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <rect x="1" y="140" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="160.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">picked_up_at</text>
+    <text x="406" y="160.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">timestamptz</text>
+    <text x="90" y="190.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">due_at</text>
+    <text x="406" y="190.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">timestamptz</text>
+    <rect x="1" y="200" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="220.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">returned_at</text>
+    <text x="406" y="220.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">timestamptz?</text>
+    <text x="90" y="250.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">pickup_km</text>
+    <text x="406" y="250.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">integer</text>
+    <rect x="1" y="260" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="280.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">return_km</text>
+    <text x="406" y="280.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">integer?</text>
+    <text x="90" y="310.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">daily_rate</text>
+    <text x="406" y="310.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">numeric(12,2)</text>
+    <rect x="1" y="320" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="340.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">total_charge</text>
+    <text x="406" y="340.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">numeric(12,2)?</text>
+  </g>
+  <g id="rental_extras" transform="translate(1730 540)">
+    <rect x="0" y="0" width="420" height="180" fill="#FFFFFF" stroke="#BBCDDC" />
+    <rect x="0" y="0" width="420" height="49" fill="#8F441B" stroke="none" />
+    <text x="15" y="31.98" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">rental_extras</text>
+    <text x="12" y="70.1" fill="#8F441B" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">PK+FK</text>
+    <text x="90" y="70.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">rental_id</text>
+    <text x="406" y="70.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <rect x="1" y="80" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="12" y="100.1" fill="#8F441B" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">PK+FK</text>
+    <text x="90" y="100.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">extra_id</text>
+    <text x="406" y="100.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <text x="90" y="130.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">quantity</text>
+    <text x="406" y="130.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">integer</text>
+    <rect x="1" y="140" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="160.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">unit_price</text>
+    <text x="406" y="160.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">numeric(12,2)</text>
+  </g>
+  <g id="customers" transform="translate(50 810)">
+    <rect x="0" y="0" width="420" height="240" fill="#FFFFFF" stroke="#BBCDDC" />
+    <rect x="0" y="0" width="420" height="49" fill="#086766" stroke="none" />
+    <text x="15" y="31.98" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">customers</text>
+    <text x="12" y="70.1" fill="#086766" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">PK</text>
+    <text x="90" y="70.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">id</text>
+    <text x="406" y="70.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <rect x="1" y="80" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="100.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">full_name</text>
+    <text x="406" y="100.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <text x="90" y="130.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">phone</text>
+    <text x="406" y="130.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <rect x="1" y="140" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="160.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">email</text>
+    <text x="406" y="160.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text?</text>
+    <text x="12" y="190.1" fill="#086766" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">UQ</text>
+    <text x="90" y="190.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">license_number</text>
+    <text x="406" y="190.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <rect x="1" y="200" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="220.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">license_expires_on</text>
+    <text x="406" y="220.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">date</text>
+  </g>
+  <g id="payments" transform="translate(1730 822)">
+    <rect x="0" y="0" width="420" height="270" fill="#FFFFFF" stroke="#BBCDDC" />
+    <rect x="0" y="0" width="420" height="49" fill="#8F441B" stroke="none" />
+    <text x="15" y="31.98" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">payments</text>
+    <text x="12" y="70.1" fill="#8F441B" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">PK</text>
+    <text x="90" y="70.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">id</text>
+    <text x="406" y="70.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <rect x="1" y="80" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="12" y="100.1" fill="#8F441B" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">FK</text>
+    <text x="90" y="100.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">rental_id</text>
+    <text x="406" y="100.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <text x="90" y="130.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">paid_at</text>
+    <text x="406" y="130.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">timestamptz</text>
+    <rect x="1" y="140" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="160.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">amount</text>
+    <text x="406" y="160.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">numeric(12,2)</text>
+    <text x="90" y="190.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">method</text>
+    <text x="406" y="190.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <rect x="1" y="200" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="12" y="220.1" fill="#8F441B" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">FK</text>
+    <text x="90" y="220.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">recorded_by</text>
+    <text x="406" y="220.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <text x="12" y="250.1" fill="#8F441B" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">UQ</text>
+    <text x="90" y="250.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">request_id</text>
+    <text x="406" y="250.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">uuid</text>
+  </g>
+  <g id="admin_audit_log" transform="translate(610 1090)">
+    <rect x="0" y="0" width="420" height="390" fill="#FFFFFF" stroke="#BBCDDC" />
+    <rect x="0" y="0" width="420" height="49" fill="#664397" stroke="none" />
+    <text x="15" y="31.98" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">admin_audit_log</text>
+    <text x="12" y="70.1" fill="#664397" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">PK</text>
+    <text x="90" y="70.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">id</text>
+    <text x="406" y="70.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <rect x="1" y="80" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="12" y="100.1" fill="#664397" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">FK</text>
+    <text x="90" y="100.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">actor_id</text>
+    <text x="406" y="100.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint?</text>
+    <text x="12" y="130.1" fill="#664397" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">FK</text>
+    <text x="90" y="130.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">target_user_id</text>
+    <text x="406" y="130.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint?</text>
+    <rect x="1" y="140" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="160.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">action</text>
+    <text x="406" y="160.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <text x="90" y="190.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">outcome</text>
+    <text x="406" y="190.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <rect x="1" y="200" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="220.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">occurred_at</text>
+    <text x="406" y="220.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">timestamptz</text>
+    <text x="90" y="250.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">old_role</text>
+    <text x="406" y="250.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text?</text>
+    <rect x="1" y="260" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="280.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">new_role</text>
+    <text x="406" y="280.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text?</text>
+    <text x="90" y="310.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">old_active</text>
+    <text x="406" y="310.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">boolean?</text>
+    <rect x="1" y="320" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="340.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">new_active</text>
+    <text x="406" y="340.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">boolean?</text>
+    <text x="90" y="370.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">schema_version</text>
+    <text x="406" y="370.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">integer?</text>
+  </g>
+  <g id="users" transform="translate(1170 1090)">
+    <rect x="0" y="0" width="420" height="300" fill="#FFFFFF" stroke="#BBCDDC" />
+    <rect x="0" y="0" width="420" height="49" fill="#664397" stroke="none" />
+    <text x="15" y="31.98" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">users</text>
+    <text x="12" y="70.1" fill="#664397" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">PK</text>
+    <text x="90" y="70.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">id</text>
+    <text x="406" y="70.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint</text>
+    <rect x="1" y="80" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="12" y="100.1" fill="#664397" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">UQ</text>
+    <text x="90" y="100.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">username</text>
+    <text x="406" y="100.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <text x="90" y="130.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">display_name</text>
+    <text x="406" y="130.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <rect x="1" y="140" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="160.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">password_hash</text>
+    <text x="406" y="160.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <text x="90" y="190.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">role</text>
+    <text x="406" y="190.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <rect x="1" y="200" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="220.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">is_active</text>
+    <text x="406" y="220.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">boolean</text>
+    <text x="90" y="250.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">created_at</text>
+    <text x="406" y="250.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">timestamptz</text>
+    <rect x="1" y="260" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="90" y="280.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">updated_at</text>
+    <text x="406" y="280.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">timestamptz</text>
+  </g>
+  <g id="schema_migrations" transform="translate(1730 1240)">
+    <rect x="0" y="0" width="420" height="180" fill="#FFFFFF" stroke="#BBCDDC" />
+    <rect x="0" y="0" width="420" height="49" fill="#664397" stroke="none" />
+    <text x="15" y="31.98" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">schema_migrations</text>
+    <text x="12" y="70.1" fill="#664397" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">PK</text>
+    <text x="90" y="70.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">version</text>
+    <text x="406" y="70.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">integer</text>
+    <rect x="1" y="80" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="12" y="100.1" fill="#664397" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">UQ</text>
+    <text x="90" y="100.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">name</text>
+    <text x="406" y="100.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">text</text>
+    <text x="90" y="130.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">applied_at</text>
+    <text x="406" y="130.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">timestamptz</text>
+    <rect x="1" y="140" width="418" height="30" fill="#F0F5F9" stroke="none" />
+    <text x="12" y="160.1" fill="#664397" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start">FK</text>
+    <text x="90" y="160.78" fill="#122E48" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">applied_by</text>
+    <text x="406" y="160.44" fill="#3B536A" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">bigint?</text>
+  </g>
+  <polyline id="link-cars-model_id" points="470,290 610,290" stroke="#567289" fill="none" stroke-width="2" />
+  <g transform="translate(50 180)">
+    <text x="449.0" y="99.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">1</text>
+  </g>
+  <g transform="translate(610 180)">
+    <text x="-29.0" y="99.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..*</text>
+  </g>
+  <polyline id="link-cars-branch_id" points="370,540 370,465 705,465 705,420" stroke="#567289" fill="none" stroke-width="2" />
+  <g transform="translate(50 540)">
+    <text x="348.0" y="-22.56" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">1</text>
+  </g>
+  <g transform="translate(610 180)">
+    <text x="123.0" y="273.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..*</text>
+  </g>
+  <polyline id="link-maintenance_records-car_id" points="1030,285 1170,285" stroke="#567289" fill="none" stroke-width="2" />
+  <g transform="translate(610 180)">
+    <text x="449.0" y="94.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">1</text>
+  </g>
+  <g transform="translate(1170 180)">
+    <text x="-29.0" y="94.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..*</text>
+  </g>
+  <polyline id="link-reservations-car_id" points="830,420 830,540" stroke="#567289" fill="none" stroke-width="2" />
+  <g transform="translate(610 180)">
+    <text x="248.0" y="273.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">1</text>
+  </g>
+  <g transform="translate(610 540)">
+    <text x="248.0" y="-22.56" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..*</text>
+  </g>
+  <polyline id="link-rentals-car_id" points="1030,370 1110,370 1110,470 1260,470 1260,540" stroke="#567289" fill="none" stroke-width="2" />
+  <g transform="translate(610 180)">
+    <text x="449.0" y="179.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">1</text>
+  </g>
+  <g transform="translate(1170 540)">
+    <text x="118.0" y="-22.56" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..*</text>
+  </g>
+  <polyline id="link-reservations-branch_id" points="470,645 610,645" stroke="#567289" fill="none" stroke-width="2" />
+  <g transform="translate(50 540)">
+    <text x="449.0" y="94.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">1</text>
+  </g>
+  <g transform="translate(610 540)">
+    <text x="-29.0" y="94.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..*</text>
+  </g>
+  <polyline id="link-reservations-customer_id" points="470,870 545,870 610,870" stroke="#567289" fill="none" stroke-width="2" />
+  <g transform="translate(50 810)">
+    <text x="449.0" y="49.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">1</text>
+  </g>
+  <g transform="translate(610 540)">
+    <text x="-29.0" y="319.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..*</text>
+  </g>
+  <polyline id="link-rentals-reservation_id-car_id" points="1030,680 1170,680" stroke="#567289" fill="none" stroke-width="2" />
+  <g transform="translate(610 540)">
+    <text x="449.0" y="129.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">1</text>
+  </g>
+  <g transform="translate(1170 540)">
+    <text x="-29.0" y="129.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..1</text>
+  </g>
+  <polyline id="link-rental_extras-rental_id" points="1590,645 1730,645" stroke="#567289" fill="none" stroke-width="2" />
+  <g transform="translate(1170 540)">
+    <text x="449.0" y="94.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">1</text>
+  </g>
+  <g transform="translate(1730 540)">
+    <text x="-29.0" y="94.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..*</text>
+  </g>
+  <polyline id="link-rental_extras-extra_id" points="1940,360 1940,540" stroke="#567289" fill="none" stroke-width="2" />
+  <g transform="translate(1730 180)">
+    <text x="238.0" y="213.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">1</text>
+  </g>
+  <g transform="translate(1730 540)">
+    <text x="238.0" y="-22.56" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..*</text>
+  </g>
+  <polyline id="link-payments-rental_id" points="1590,840 1660,840 1660,900 1730,900" stroke="#567289" fill="none" stroke-width="2" />
+  <g transform="translate(1170 540)">
+    <text x="449.0" y="289.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">1</text>
+  </g>
+  <g transform="translate(1730 822)">
+    <text x="-29.0" y="67.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..*</text>
+  </g>
+  <polyline id="link-payments-recorded_by" points="1590,1155 1660,1155 1660,1024 1730,1024" stroke="#567289" fill="none" stroke-width="2" />
+  <g transform="translate(1170 1090)">
+    <text x="449.0" y="54.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">1</text>
+  </g>
+  <g transform="translate(1730 822)">
+    <text x="-29.0" y="191.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..*</text>
+  </g>
+  <polyline id="link-admin_audit_log-actor_id" points="1170,1185 1030,1185" stroke="#567289" fill="none" stroke-width="2" />
+  <g transform="translate(1170 1090)">
+    <text x="-29.0" y="84.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..1</text>
+  </g>
+  <g transform="translate(610 1090)">
+    <text x="449.0" y="84.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..*</text>
+  </g>
+  <text x="1100.0" y="1206.6" fill="#536782" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle">actor</text>
+  <polyline id="link-admin_audit_log-target_user_id" points="1170,1270 1030,1270" stroke="#567289" fill="none" stroke-width="2" />
+  <g transform="translate(1170 1090)">
+    <text x="-29.0" y="169.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..1</text>
+  </g>
+  <g transform="translate(610 1090)">
+    <text x="449.0" y="169.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..*</text>
+  </g>
+  <text x="1100.0" y="1291.6" fill="#536782" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle">target</text>
+  <polyline id="link-schema_migrations-applied_by" points="1590,1327 1730,1327" stroke="#567289" fill="none" stroke-width="2" />
+  <g transform="translate(1170 1090)">
+    <text x="449.0" y="226.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..1</text>
+  </g>
+  <g transform="translate(1730 1240)">
+    <text x="-29.0" y="76.44" fill="#122E48" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle">0..*</text>
+  </g>
+  <rect x="50" y="1100" width="420" height="370" fill="#E7EFF6" stroke="none" />
+  <text x="70" y="1141.98" fill="#122E48" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start">Reading the model</text>
+  <text x="70" y="1182.78" fill="#2C4961" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">PK   Primary key       FK   Foreign key</text>
+  <text x="70" y="1211.78" fill="#2C4961" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">UQ   Unique field       ?     Nullable</text>
+  <text x="70" y="1240.78" fill="#2C4961" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">1   Exactly one        0..1   Zero or one</text>
+  <text x="70" y="1269.78" fill="#2C4961" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">0..*   Zero or more</text>
+  <text x="70" y="1298.78" fill="#2C4961" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">Read the count at each end of a line.</text>
+  <text x="70" y="1327.78" fill="#2C4961" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start">FK²   rentals.car_id references cars</text>
+  <text x="70" y="1356.78" fill="#2C4961" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">and pairs with reservation_id to match</text>
+  <text x="70" y="1385.78" fill="#2C4961" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">reservations (id, car_id).</text>
+  <text x="70" y="1414.78" fill="#2C4961" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">Model uniqueness spans make,</text>
+  <text x="70" y="1443.78" fill="#2C4961" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start">model_name and model_year.</text>
+  <rect x="50" y="1510" width="2100" height="2" fill="#CFDCE8" stroke="none" />
+  <text x="50" y="1545.12" fill="#435F77" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start">CENG454    /    Phase 02     •     Baseline before the internal notes upgrade</text>
+  <text x="2150" y="1545.12" fill="#435F77" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end">Europe/Istanbul     •     [start, end)     •     TRY</text>
+</svg>

@@ -1,6 +1,6 @@
 # Implementation plan
 
-Follow the phases in order. Weeks follow the proposal's six-week schedule. The [requirements register](REQUIREMENTS.md) maps acceptance outcomes to sources. Phase 01 ends at review. **Phase 02 requires explicit approval.** Later actions below describe planned work only.
+Follow the phases in order. Weeks follow the proposal's six-week schedule. The [requirements register](REQUIREMENTS.md) maps acceptance outcomes to sources. Phases 01 and 02 are complete. **Phase 03 requires explicit approval.** See the [handoff](PROJECT_STATUS.md) and [review evidence](PHASE_02_REPORT.md). Later work is planned only.
 
 ## Ownership from proposal page 3
 
@@ -11,14 +11,14 @@ Follow the phases in order. Weeks follow the proposal's six-week schedule. The [
 | Member 3 | Rentals, returns, extras, payments, charge calculations and financial reports |
 | All members | diagrams.net ER diagram, schema review, integration and final documentation |
 
-Each owner contributes screens, handwritten DDL, DQL and DML, and tests. Confirm responsibility for administration, shared infrastructure and cross-module reporting in Phase 02. The addendum does not assign them.
+Each owner contributes screens, handwritten DDL, DQL and DML, and tests. Administration, shared infrastructure and cross-module reporting remain joint responsibilities pending named leads. The addendum does not assign them.
 
 ## 01 · Initialization and architecture · Week 1
 
 - **Depends on** the two authoritative documents and the configured environment.
 - **Deliver** project guidance, traceability, design, plan, package skeleton and version-matched configuration (INIT-01, ENG-01, ENG-06–07).
 - **Accept when** the scope includes AR-001, all proposal workflows and both DDL milestones. No schema, data, application behavior or installed package changes.
-- **Verify** source integrity, links, dependency versions, package imports, Git exclusions, Ruff lint and formatting. Test discovery can be empty here.
+- **Verify** source integrity, links, dependency versions, package imports, Git exclusions, Ruff lint and formatting. Empty test discovery is expected in the two design phases.
 
 ## 02 · ER model and design review · Week 1
 
@@ -29,7 +29,7 @@ Each owner contributes screens, handwritten DDL, DQL and DML, and tests. Confirm
 
 ## 03 · Database foundation and data preparation · Week 2
 
-- **Depends on** reviewed Phase 02 schema and explicit target selection.
+- **Depends on** explicit Phase 03 approval, the [reviewed schema](RELATIONAL_SCHEMA.md), an approved privilege plan and explicit target selection.
 - **Deliver** typed configuration, connection and transaction helpers, handwritten baseline, administrator psql setup utility, migration ledger, five views, reference data and synthetic generation scripts (DDL-01, ENG-01–03, ENG-05–06, SEC-04, QA-01–02).
 - **Accept when** clean test setup succeeds, version replay is safe, bad targets fail closed and baseline rentals lack internal notes. Prepare scenario inputs now. Load complete scenarios through the reviewed consistency rules once workflows exist. Keep credentials and accounts out of seed data.
 - **Test** with unittest, including target refusal before writes, clean setup, FK, unique and check failures, version order, failed setup rollback and synthetic data consistency. Use only car_rental_test for integration tests.
@@ -53,14 +53,14 @@ Each owner contributes screens, handwritten DDL, DQL and DML, and tests. Confirm
 - **Depends on** Phase 05 and reviewed interval rules.
 - **Deliver** one shared availability policy, branch search, reservation creation and cancellation, maintenance scheduling, completion and histories (OPS-03–04, OPS-08, ENG-04).
 - **Accept when** the save recheck rejects stale selections and all scheduling writers use the same car lock protocol.
-- **Test** invalid, adjacent and nested intervals, inactive vehicles, different branches, cancellation and maintenance release. Coordinate two independent connections with synchronization barriers and bounded waits. Race reservation against reservation and maintenance. Verify one conflicting commit, success after rollback and independent cars.
+- **Test** invalid, adjacent and nested intervals, inactive vehicles, different branches, cancellation, overdue review flags and maintenance release. Coordinate two independent connections with synchronization barriers and bounded waits. Race reservation against reservation and maintenance. Verify one conflicting commit, success after rollback and independent cars.
 
 ## 07 · Rentals, extras and settlement · Week 4
 
 - **Depends on** Phase 06 locking and Phase 02 billing decisions.
 - **Deliver** pickup, conversion, return, extra selection and catalog management, charges, payments and populated histories (OPS-02, OPS-05–07, ENG-04–05).
-- **Accept when** one reservation produces at most one rental, prices remain reproducible after edits, mileage advances and balances reconcile to receipts.
-- **Test** pickup against cancellation, duplicate pickup, rental against maintenance, overdue blocking, late return, invalid mileage and rollback after conversion. Check day boundaries, quantity, rate changes, fractional totals, partial, duplicate and concurrent payments, overpayment and multiple extras with multiple receipts.
+- **Accept when** one reservation produces at most one rental, prices remain reproducible after edits, mileage never decreases and balances reconcile to receipts.
+- **Test** pickup against cancellation, duplicate pickup, rental against maintenance, overdue blocking, late return, wrong branch, zero distance, decreasing mileage and rollback after conversion. Check day boundaries, quantity, rate changes, fractional totals, partial, duplicate (including after full settlement), mismatched retry and concurrent payments, overpayment and multiple extras with multiple receipts.
 
 ## 08 · Reporting, upgrade and integration · Week 5
 

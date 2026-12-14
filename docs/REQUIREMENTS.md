@@ -49,22 +49,22 @@ The instructor mandates AR-001. The addendum proposes implementation details tha
 | ENG-06 | Load database credentials from the environment, keep secrets out of Git and separate development from tests. | P1 tools, B2–3 | 01–09 |
 | ENG-07 | Use English code, comments and technical docs, type hints and Ruff. Use VS Code, Git and GitHub for development. | P1 tools, B2–3 | 01–09 |
 | QA-01 | Prepare reference records manually, including branches, models and extras. Use Faker for fictional customers with synthetic contact and license data. Generate coherent reservations, rentals, payments and maintenance with custom scripts and handwritten loads. | P1 summary, P3 test data | 03, 09 |
-| QA-02 | Use unittest and a separate PostgreSQL test database. Cover completed rentals, cancelled bookings, overdue returns, unpaid balances, scheduled maintenance, date validity, increasing mileage, conflicts, rollback and payment math. | P1 tools, P3 test data | 03–09 |
+| QA-02 | Use unittest and a separate PostgreSQL test database. Cover completed rentals, cancelled bookings, overdue returns, unpaid balances, scheduled maintenance, date validity, nondecreasing mileage including zero distance, conflicts, rollback and payment math. | P1 tools, P3 test data | 03–09 |
 | TEAM-01 | Each owner delivers screens, handwritten DDL/DQL/DML and tests for their module. Jointly deliver the diagrams.net ER diagram, schema review, integration, realistic demonstration and final documentation. | P1 tools, P3 work plan and schedule | 02–09 |
 | INIT-01 | Deliver guidance, traceable design, plan, configuration and package skeleton only. Leave software, databases and Git history unchanged. Stop for Phase 02 approval. | B5–6 | 01 |
 
-## Assumptions to confirm
+## Approved business decisions
 
-These are proposals for review. Changing one requires revisiting the linked acceptance tests and design.
+Phase 02 resolves the original A1–A7 assumptions. These decisions govern the requirements above. The [decision record](DESIGN_DECISIONS.md) distinguishes implementation choices and walkthroughs from the approved rules.
 
-| Ref | Working assumption | Decision needed |
+| Ref | Approved rule | Coverage |
 |---|---|---|
-| A1 | Use timezone-aware pickup and due times, with an inclusive start and exclusive end. Interpret date-only input at local midnight in Europe/Istanbul. Adjacent bookings are allowed. | Confirm date granularity, end-day inclusion and timezone. |
-| A2 | Each reservation selects a specific car. Pickup requires a reservation. The return branch equals the pickup branch. Block changes to the car's branch while commitments exist. | Confirm walk-ins, transfers and one-way returns. |
-| A3 | Bill started 24-hour periods, minimum one, at the model rate at pickup. Charge extras once per unit. Use one currency with two decimals and half-up rounding. Accept positive partial payments up to the outstanding final charge after return. | Confirm currency, rate source, late fees, deposits, refunds, payment timing and rounding. |
-| A4 | Count revenue by local payment month, popularity by number of pickups and branch activity by pickup branch. Include open rentals in pickup counts. Overdue means still open past due. Balance report includes unpaid returned rentals. | Confirm recognition basis, report periods and metrics. |
-| A5 | Admin inherits Staff operations and manages accounts, audit review and controlled upgrades. Staff can run all operational reports. No branch restriction. Preserve at least one active Admin. | Confirm role boundaries, system operations, account recovery and who owns administration work. |
-| A6 | Block new allocations after an overdue rental or unfinished overdue maintenance until release. Flag affected future reservations for staff resolution. Actual returns and completions must remain recordable. | Confirm delay handling and reassignment policy. |
-| A7 | Use unique normalized plates, branch codes, usernames and license identifiers. Require strictly greater mileage at return. | Confirm identifier scope and whether zero-distance returns are permitted. |
+| A1 | Europe/Istanbul, inclusive start and exclusive end. Adjacent reservations are valid. | OPS-03–04, OPS-08 |
+| A2 | Each reservation targets one vehicle. Pickup requires a reservation. Return to the original pickup branch. | OPS-04–05 |
+| A3 | TRY, one day minimum, bill each started 24 hours. Extras once per selected quantity. Use Decimal with ROUND_HALF_UP to two places. Allow partial payments after return. Exclude deposits, refunds and separate late penalties. | OPS-05–07, ENG-05 |
+| A4 | Recognize revenue by payment month and rank model popularity by pickup count. | REP-01–02 |
+| A5 | Admin inherits Staff operations. Staff cannot manage accounts, roles, audit logs or schema upgrades. | AR-001, SEC-02–04 |
+| A6 | Overdue rentals and unresolved overdue maintenance block new allocations. Flag affected reservations for manual staff resolution. | OPS-03–05, OPS-08, ENG-04 |
+| A7 | Return mileage must be at least pickup mileage. Zero-distance rentals are valid. | OPS-05, ENG-03, QA-02 |
 
-See [database design](DATABASE_DESIGN.md) for proposed fields and indexes. Column choices and technical tables are design decisions. The proposal names ten business tables and leaves their detailed structure open.
+See [relational schema](RELATIONAL_SCHEMA.md) and [database design](DATABASE_DESIGN.md) for the baseline. The [Phase 01 report](PHASE_01_REPORT.md) is a historical record of earlier proposals.
