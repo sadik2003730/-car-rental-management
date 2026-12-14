@@ -1,6 +1,6 @@
 # PostgreSQL 17 database design
 
-**Phase 02 baseline** · 10 business tables, 2 administration tables and 1 migration ledger. No database changes have been applied. The [relational schema](RELATIONAL_SCHEMA.md) is the column, key, nullability and CHECK specification. The [decision record](DESIGN_DECISIONS.md) resolves A1–A7. See the [editable ER model](ER_DIAGRAM.drawio) and [SVG rendering](ER_DIAGRAM.svg).
+**Phase 02 baseline** · 10 business tables, 2 administration tables and 1 migration ledger. Baseline v1 is installed on the two local targets. See the [SQL entry point](../sql/baseline.sql). The scheduling and settlement protocols below are contracts for future operational services. Current database checks cover row integrity, insert-time scheduling conflicts, conversion, open rentals, payment limits and protected history. The [relational schema](RELATIONAL_SCHEMA.md) is the column, key, nullability and CHECK specification. The [decision record](DESIGN_DECISIONS.md) resolves A1–A7. See the [editable ER model](ER_DIAGRAM.drawio) and [SVG rendering](ER_DIAGRAM.svg).
 
 ![Thirteen tables and their relationships](ER_DIAGRAM.svg)
 
@@ -40,7 +40,7 @@ OPS-01 and OPS-03–08, ENG-03–05. Require every writer, including synthetic i
 | Maintain | Insert an unfinished interval only after the same conflict check. Complete it once, recording actual time and any affected flags. Completion may be late. No reopening. |
 | Transfer or deactivate | Reject while confirmed bookings, open rentals or unresolved maintenance exist. After use preserve the model identity. Prevent independent mileage edits during a rental. |
 
-Cancellation and conversion are terminal for the reservation. A deferred consistency check at commit must enforce converted if and only if exactly one linked rental exists. Check both sides of a change. Immediate FK and uniqueness constraints guard identity and multiplicity. Restrict transitions via approved write routines and reject direct updates or deletes to history. CHECKs validate the resulting row shape, while transition guards compare old and new states. Never reopen settlement to change prices or lines.
+Cancellation and conversion are terminal for the reservation. A deferred consistency check at commit must enforce converted if and only if exactly one linked rental exists. Check both sides of a change. Immediate FK and uniqueness constraints guard identity and multiplicity. Restrict transitions via approved service operations and reject direct updates or deletes to history. CHECKs validate the resulting row shape, while transition guards compare old and new states. Never reopen settlement to change prices or lines.
 
 ### Delay handling
 

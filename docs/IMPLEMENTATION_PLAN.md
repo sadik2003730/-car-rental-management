@@ -1,6 +1,6 @@
 # Implementation plan
 
-Follow the phases in order. Weeks follow the proposal's six-week schedule. The [requirements register](REQUIREMENTS.md) maps acceptance outcomes to sources. Phases 01 and 02 are complete. **Phase 03 requires explicit approval.** See the [handoff](PROJECT_STATUS.md) and [review evidence](PHASE_02_REPORT.md). Later work is planned only.
+Follow the phases in order. Weeks follow the proposal's six-week schedule. The [requirements register](REQUIREMENTS.md) maps acceptance outcomes to sources. Phases 01–04 are complete. **Phase 05 requires explicit approval.** See the [handoff](PROJECT_STATUS.md) and [review evidence](PHASE_02_REPORT.md). Later work is planned only.
 
 ## Ownership from proposal page 3
 
@@ -27,11 +27,13 @@ Each owner contributes screens, handwritten DDL, DQL and DML, and tests. Adminis
 - **Accept when** every FK, cardinality, lifecycle, report definition and invariant maps to a requirement. Review the proposed 13 tables and confirm that notes remain outside the baseline.
 - **Verify** by walking through cancellation, conversion, a delayed return, payment totals, two concurrent bookings, bootstrap and concurrent Admin changes against the diagram. Review the future Argon2id dependency before installation.
 
-## 03 · Database foundation and data preparation · Week 2
+## 03 · Database foundation · Week 2
+
+Phases 03–04 were combined. See the [implementation report](PHASE_03_04_REPORT.md). The approved scope uses the trusted local login and rollback-only test fixtures. The demonstration generator is deferred to the later operational phases.
 
 - **Depends on** explicit Phase 03 approval, the [reviewed schema](RELATIONAL_SCHEMA.md), an approved privilege plan and explicit target selection.
-- **Deliver** typed configuration, connection and transaction helpers, handwritten baseline, administrator psql setup utility, migration ledger, five views, reference data and synthetic generation scripts (DDL-01, ENG-01–03, ENG-05–06, SEC-04, QA-01–02).
-- **Accept when** clean test setup succeeds, version replay is safe, bad targets fail closed and baseline rentals lack internal notes. Prepare scenario inputs now. Load complete scenarios through the reviewed consistency rules once workflows exist. Keep credentials and accounts out of seed data.
+- **Deliver** typed configuration, connection and transaction helpers, handwritten baseline, administrator psql setup utility, migration ledger, five views and isolated test fixtures (DDL-01, ENG-01–03, ENG-05–06, SEC-04, QA-01–02).
+- **Accept when** clean test setup succeeds, version replay is safe, bad targets fail closed and baseline rentals lack internal notes. Prepare full synthetic scenarios once workflows exist. Keep credentials and accounts out of seed data.
 - **Test** with unittest, including target refusal before writes, clean setup, FK, unique and check failures, version order, failed setup rollback and synthetic data consistency. Use only car_rental_test for integration tests.
 
 ## 04 · Authentication and administration · Weeks 2–3

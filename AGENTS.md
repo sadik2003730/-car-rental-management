@@ -4,8 +4,7 @@
 
 - Read [the complete proposal](docs/project-proposal.pdf) and [the administrator addendum](docs/ADDITIONAL_REQUIREMENTS.md) before changing the project. Both are authoritative. AR-001 is mandatory. Preserve the originals.
 - Consult [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md) and [plan](docs/IMPLEMENTATION_PLAN.md). Trace work to requirement IDs and document unresolved choices as assumptions. Keep the register and design consistent when decisions change.
-- Work within the approved phase. Phase 02 is complete. Do not begin Phase 03 without explicit approval. Avoid unrelated edits, system changes, unapproved installations, commits and pushes. Preserve user changes.
-
+- Work within the approved phase. Phases 03–04 are complete. Do not begin Phase 05 without explicit approval. Avoid unrelated edits, system changes, unapproved installations, commits and pushes. Preserve user changes.
 - Read [project status](docs/PROJECT_STATUS.md) before work and update it during every subsequent phase with decisions, completed work, verification, remaining risks and the next approval boundary. Use the [approved decisions](docs/DESIGN_DECISIONS.md) and [schema](docs/RELATIONAL_SCHEMA.md). Keep both ER files synchronized with changes.
 
 ## Code and boundaries
@@ -19,7 +18,7 @@
 
 - Target only PostgreSQL 17 at localhost port 5433. Leave PostgreSQL 14 and system settings untouched. Use the explicit version 17 psql client for authorized scripts. Never rely on default ports or implicit databases.
 - Use car_rental_dev for local development and car_rental_test exclusively for tests. Require distinct names, explicit selection and a server identity check before writes. Never fall back from tests to development. No schema or data changes as an import or GUI startup side effect.
-- Never use the database owner as the application runtime login. Keep baseline setup and ordered, versioned migrations separate. Run reviewed DDL through the administrator utility. Reserve nullable rentals.internal_notes for the later ALTER TABLE demonstration. Protect historical rows with keys and restrictive foreign keys.
+- For this trusted local project the operator approved the existing owner login. Never distribute owner credentials or use this model on untrusted clients. Keep baseline setup and ordered, versioned migrations separate. Run reviewed DDL through the administrator utility. Reserve nullable rentals.internal_notes for the later ALTER TABLE demonstration. Protect historical rows with keys and restrictive foreign keys.
 - Share one transaction and connection per atomic operation. Repositories never commit. Roll back and release resources on failure. Do not hold locks across UI interactions.
 - Follow the [scheduling protocol](docs/DATABASE_DESIGN.md#cross-table-scheduling-protocol) in every writer. Lock cars in stable order before dependent rows. Recheck reservations, rentals and maintenance in a fresh statement after locking. Search results alone cannot authorize a save. Include returns, cancellation, completion, transfers and imports in concurrency reviews.
 

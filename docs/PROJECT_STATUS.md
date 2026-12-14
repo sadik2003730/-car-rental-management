@@ -1,6 +1,6 @@
 # Project status
 
-**Current phase · 02 complete, awaiting explicit approval for Phase 03.** Phase 01 was approved by the supervisor. The repository contains documentation and package skeletons. There is no applied application schema, runnable application or test suite.
+**Phases 03–04 complete. Stop before Phase 05.** Phase 02 was approved. Read the [combined report](PHASE_03_04_REPORT.md) and [launch instructions](../README.md).
 
 ## Resume here
 
@@ -12,7 +12,8 @@
 
 - Phase 01 established project guidance, 32 traceable requirements, architecture, isolated configuration, package skeletons and development checks.
 - Phase 02 reviewed 13 tables, 87 columns and 15 FKs, cardinalities, optionality, normalization, indexes, transitions, historical prices, concurrency, account safeguards and privilege separation. The two diagram formats and relational catalog were checked together.
-- Review evidence covers static checks and scenarios. No live database, timing, privilege or concurrency tests have been executed. No DDL, account changes, dependency installations or feature implementation occurred.
+- Phases 03–04 installed argon2-cffi 25.1.0 and baseline v1 in schema `rental` on both PostgreSQL 17.12 targets. Test validation preceded development. The 87 columns, 13 PKs, 15 FKs and five views matched. Setup and one ledger entry are present. No application accounts were seeded.
+- Implemented setup, checked Psycopg transactions, one-time interactive bootstrap, login/logout, service authorization, user management, last-Admin protection and audit history. Verified with unittest, offscreen PyQt6, Ruff and import checks. The operator creates the first Admin with `.\.venv\Scripts\python.exe -m scripts.create_admin` and launches via `.\.venv\Scripts\python.exe -m app`.
 
 ## Approved rules
 
@@ -23,11 +24,10 @@
 
 ## Open issues and next steps
 
-- Await explicit approval before Phase 03. Then confirm the target and authorize any provisioning separately. Inventory owners and effective grants. Keep owner credentials out of the application and separate runtime, migration and account administration access.
-- Confirm shared leads for administration, infrastructure and cross-module reports, an operator recovery procedure and the deployment trust boundary. Until then the team shares these responsibilities. The three original module assignments remain unchanged.
-- Phase 03 covers configuration, connection and transaction infrastructure, reviewed handwritten baseline DDL and views, setup tooling, isolation checks and synthetic data preparation. Keep rentals.internal_notes out of baseline for Phase 08. Use only car_rental_test for integration tests.
-- The authentication dependency argon2-cffi remains uninstalled pending approval. Validate constraint behavior, audit failures, lock races and index choices against PostgreSQL 17 in the scheduled phases.
+- Await explicit approval for Phase 05 (fleet and customers). Operational screen entries are placeholders. Keep the separate notes migration for Phase 08. Synthetic demonstration data, report screens and end-to-end operational race tests are still future work.
+- The existing owner login is intentionally shared for this local exercise. Raw SQL bypasses employee authorization. No role changes were made. Separate privileges before wider deployment. Agree on operator recovery and shared work leads.
+- Tests expect a clean dedicated `car_rental_test` baseline. Never run them against development.
 
 ## Maintenance rule
 
-Update this file in every subsequent phase and at handoff. Record the current phase, completed artifacts, changed decisions, tests actually run, open risks, approved scope and next action. Synchronize both diagrams and the schema after model changes. Keep historical reports intact. Never record credentials, personal data or secrets here.
+Update this file in every subsequent phase with the current scope, decisions, artifacts, verification, risks and next action. Synchronize diagrams when the model changes. Preserve historical reports and exclude secrets.

@@ -1,51 +1,59 @@
-# Car Rental Management System
+# Route · Car Rental Management System
 
 CENG454 Database Applications · Fall 2026–2027
 
-A planned PyQt6 desktop application for a multi-branch car rental company. The proposed workflows cover vehicle availability, reservations, pickup, return, maintenance, extras, receipts, reporting and administration.
+A Python 3.14 and PyQt6 desktop for a trusted local university environment. Phases 03–04 deliver the PostgreSQL baseline, sign-in, user management and administrative audit history. The dashboard and navigation reserve the remaining operational modules for future phases.
 
-**Phase 02 is complete.** The reviewed design is documented. There is no runnable desktop entry point, deployed schema, seed loader or authentication implementation yet. Phase 03 requires explicit approval.
+## Run the installed project
 
-Start with [project status](docs/PROJECT_STATUS.md), [decisions](docs/DESIGN_DECISIONS.md), [relational schema](docs/RELATIONAL_SCHEMA.md) and the [Turkish review report](docs/PHASE_02_REPORT.md). Open the [editable diagram](docs/ER_DIAGRAM.drawio) in diagrams.net or [view the SVG](docs/ER_DIAGRAM.svg).
+Open PowerShell at the repository root. The local development and test baselines are already installed on the original workstation. Create the first development Admin **once**, then launch the desktop.
 
-## Project guide
+```powershell
+.\.venv\Scripts\python.exe -m scripts.create_admin
+.\.venv\Scripts\python.exe -m app
+```
 
-- Read the [proposal](docs/project-proposal.pdf) and [mandatory Admin addendum](docs/ADDITIONAL_REQUIREMENTS.md). The shared proposal uses team labels and omits student IDs. Keep the original in the ignored local docs/private/ directory.
-- Review the [requirements and decisions](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md) and [phased plan](docs/IMPLEMENTATION_PLAN.md).
-- Follow [engineering instructions](AGENTS.md). The team uses VS Code, Git and GitHub, diagrams.net for the ER model and PostgreSQL 17 psql for future handwritten setup scripts.
+Use an interactive terminal. Choose a username of 3–64 letters (a–z), digits, dots, hyphens or underscores, enter a display name and confirm a hidden password of at least 12 characters. There are no default accounts. Bootstrap refuses a nonempty users table. On later runs use only the second command.
 
-| Path | Purpose |
-|---|---|
-| `app/ui/` | PyQt6 views and controllers |
-| `app/services/` | Use cases, authorization and transaction boundaries |
-| `app/repositories/` | Handwritten parameterized queries and row mapping |
-| `app/db/` | Psycopg 3 infrastructure |
-| `sql/` and `sql/migrations/` | Future baseline SQL and ordered upgrades |
-| `scripts/` | Future setup, bootstrap and synthetic data utilities |
-| `tests/` | Python unittest and PostgreSQL integration tests |
-| `docs/` | Source documents and technical design |
+Sign in with the application account. Admins can add users, edit usernames and display names, assign roles and change the **Account active** checkbox in **User Management**. **Administration** shows searchable audit history in Istanbul time. Staff do not have these controls. Sign out before leaving the workstation.
 
-## Existing Windows environment
+## Configure another checkout
 
-Use PowerShell at the repository root with the existing Python 3.14 virtual environment. No installation or database access is needed for the design checks below. [requirements.txt](requirements.txt) pins the observed direct dependencies, including the Psycopg binary extra, Faker and Ruff. Python provides unittest. The planned Argon2id implementation needs `argon2-cffi`. It is absent from the environment and the pins. Review and approve it before installation in the authentication phase.
+1. Use Windows PowerShell, Python 3.14, the project virtual environment and PostgreSQL **17** with its client at `C:\Program Files\PostgreSQL\17\bin\psql.exe`. Do not change PostgreSQL 14. On a fresh environment install the pinned dependencies with `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`.
+2. The two empty databases must already exist. Copy [.env.example](.env.example) to an ignored local `.env` only if absent. Keep the host, port and database names as supplied. Set `DB_USER` to `car_rental_user` and supply `DB_PASSWORD` privately. Process environment values take precedence. Never commit this file or include the password in a command.
+3. Run setup on test first. Proceed to development only after the suite succeeds.
 
-[.env.example](.env.example) describes the future environment contract. When database work is approved, use process environment variables or copy the template to an ignored local `.env` if one does not exist. Supply `DB_USER` and `DB_PASSWORD` privately. An empty value is a placeholder and must fail validation. Never put credentials in tracked files.
+```powershell
+.\.venv\Scripts\python.exe -m scripts.setup_db --target test
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m scripts.setup_db --target dev
+```
 
-| Purpose | Host | Port | Database variable | Database | User |
-|---|---|---|---|---|---|
-| Development | localhost | 5433 | DB_NAME | car_rental_dev | DB_USER |
-| Tests | localhost | 5433 | TEST_DB_NAME | car_rental_test | DB_USER |
+Setup checks the server, port, database and account before writing and again in psql. It installs the [baseline](sql/baseline.sql) atomically into the `rental` schema. A recognized version 1 installation is skipped. A conflicting or unknown schema stops setup. Never drop objects to retry. The desktop does not run DDL.
 
-Both targets use PostgreSQL 17. Do not use or reconfigure PostgreSQL 14. Test setup must reject any other database. Application roles are separate from the PostgreSQL user.
+| Purpose | Endpoint | Database |
+|---|---|---|
+| Desktop and initial administrator | localhost:5433 | car_rental_dev |
+| Integration tests only | localhost:5433 | car_rental_test |
+
+**Local trust boundary.** Both database targets use the existing owner login by explicit project choice. Application roles are checked in services. Anyone with direct database access as that owner can bypass them, read password hashes or alter audit safeguards. Keep credentials on a trusted machine. Use separate restricted identities or a trusted service before wider deployment.
 
 ## Local checks
 
 ```powershell
-.\.venv\Scripts\python.exe -B --version
 .\.venv\Scripts\ruff.exe check --no-cache .
 .\.venv\Scripts\ruff.exe format --check --no-cache .
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
 git status --short --untracked-files=all
 ```
 
-The Phase 02 skeleton contains no executable tests. Empty discovery is expected only for the skeleton. Functional and database tests belong to later phases. Do not run setup or migration scripts during initialization.
+The integration suite expects the dedicated test baseline without preexisting accounts or operational fixtures. Test records roll back. PostgreSQL identity sequences may advance. Run `.\.venv\Scripts\python.exe -B -m unittest tests.test_foundation -v` for offline checks.
+
+## Project guide
+
+- [Project status](docs/PROJECT_STATUS.md) · [Turkish implementation report](docs/PHASE_03_04_REPORT.md) · [Engineering instructions](AGENTS.md)
+- [Proposal](docs/project-proposal.pdf) · [Administrator addendum](docs/ADDITIONAL_REQUIREMENTS.md) · [Requirements](docs/REQUIREMENTS.md) · [Plan](docs/IMPLEMENTATION_PLAN.md)
+- [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DESIGN_DECISIONS.md) · [Database design](docs/DATABASE_DESIGN.md) · [Schema](docs/RELATIONAL_SCHEMA.md)
+- [Editable ER model](docs/ER_DIAGRAM.drawio) · [SVG](docs/ER_DIAGRAM.svg)
+
+The shared proposal omits student identifiers. Keep the private original out of Git.

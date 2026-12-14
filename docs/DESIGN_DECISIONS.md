@@ -22,7 +22,7 @@ The supervisor approved Phase 01. The approved business rules below supersede th
 - **Settlement.** Snapshot rates and selected lines at pickup. Store the final total on return. Derive billed days, base amount and balance. Use one UUID per payment intent. Catalog edits cannot change past charges.
 - **Reports.** Use the historical pickup branch, count open and closed pickups, show open due rentals and display outstanding returned balances. Allow both roles to read the five business reports across branches. Never expose administrative audit data through them.
 - **Identity and integrity.** Enforce canonical unique identifiers as defined in the [schema](RELATIONAL_SCHEMA.md). Keep one active Admin after bootstrap. Maintain append-only audit events, no secrets in payloads and one controlled schema ledger. Keep the optional rental notes upgrade separate.
-- **Separation of duties.** The application roles govern use cases. Provisioning, runtime and account administration use separate privilege paths. See the [ownership plan](ARCHITECTURE.md#database-ownership-and-least-privilege). Named leads for shared components and recovery procedures remain operational decisions.
+- **Separation of duties.** The application roles govern use cases. The combined Phase 03–04 request selected one trusted local database login. Separate privileges remain a deployment recommendation. See the [ownership plan](ARCHITECTURE.md#database-ownership-and-least-privilege). Named leads for shared components and recovery procedures remain operational decisions.
 
 ## Scenario review and acceptance evidence
 
