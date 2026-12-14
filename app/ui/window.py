@@ -23,6 +23,7 @@ from app.services.accounts import AccessDenied, AccountError, Accounts, User
 from app.services.catalog import Catalog
 from app.ui.admin import AdminPage, UserEditor
 from app.ui.catalog import CatalogPage
+from app.ui.schedule import SchedulePage
 from app.ui.theme import PATHS, STYLE, button, icon, label, password_field
 
 ADMIN = ("User Management", "Administration")
@@ -210,6 +211,10 @@ class Window(QMainWindow):
                 catalog = CatalogPage(Catalog(self.accounts), customers=name == "Customers")
                 catalog.signed_out.connect(self.logout)
                 self.page = catalog
+            elif name in ("Reservations", "Maintenance"):
+                page = SchedulePage(self.accounts, maintenance=name == "Maintenance")
+                page.signed_out.connect(self.logout)
+                self.page = page
             else:
                 self.page = self.overview(name)
         except (AccessDenied, DatabaseError) as exc:

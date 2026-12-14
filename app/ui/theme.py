@@ -28,7 +28,7 @@ QPushButton#secondary { background: white; border: 1px solid #cad7e0; color: #24
 QPushButton#secondary:hover { background: #edf6f5; }
 QPushButton#danger { background: #fff3ef; color: #a33b30; }
 QPushButton#danger:hover { background: #ffdfd6; }
-QPushButton#danger:disabled, QPushButton#secondary:disabled {
+QPushButton:disabled, QPushButton#danger:disabled, QPushButton#secondary:disabled {
     background: #f3f6f8; color: #8392a0; border: 1px solid #e0e7ed; }
 QTabBar::tab { background: transparent; padding: 10px 17px; color: #526c82;
                border-bottom: 2px solid #dce5ec; font-weight: 600; }
@@ -39,9 +39,9 @@ QPushButton#nav { background: transparent; text-align: left; font-weight: 500;
                    padding: 9px 12px; color: #d7e5ed; }
 QPushButton#nav:hover { background: #1c3d56; }
 QPushButton#nav:checked { background: #116560; color: white; font-weight: 600; }
-QLineEdit, QComboBox { background: white; padding: 10px; border: 1px solid #bfcedb;
+QLineEdit, QComboBox, QDateTimeEdit { background: white; padding: 10px; border: 1px solid #bfcedb;
                         border-radius: 7px; selection-background-color: #126f6b; }
-QLineEdit:focus, QComboBox:focus { border: 1px solid #097973; }
+QLineEdit:focus, QComboBox:focus, QDateTimeEdit:focus { border: 1px solid #097973; }
 QComboBox QAbstractItemView { background: white; selection-background-color: #126f6b; }
 QTableWidget { background: white; border: 0; outline: 0;
                selection-background-color: #daf1ed; selection-color: #0e4849; }

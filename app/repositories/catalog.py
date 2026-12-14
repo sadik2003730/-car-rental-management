@@ -1,11 +1,14 @@
 """Fleet and customer records. Every call uses the caller's transaction."""
 
 from dataclasses import asdict, dataclass
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal
 
 from psycopg import Connection
 from psycopg.rows import class_row
+
+from app.repositories.schedule import Reservation as History
+from app.repositories.schedule import reservations
 
 
 @dataclass(frozen=True)
@@ -47,21 +50,6 @@ class Customer:
 
 
 type Record = Branch | Model | Vehicle | Customer
-
-
-@dataclass(frozen=True)
-class History:
-    reservation_id: int
-    plate: str
-    branch: str
-    starts_at: datetime
-    ends_at: datetime
-    status: str
-    rental_id: int | None
-    picked_up_at: datetime | None
-    due_at: datetime | None
-    returned_at: datetime | None
-    total_charge: Decimal | None
 
 
 # Only fixed statements can be selected. Search treats SQL wildcard characters literally.
@@ -183,14 +171,4 @@ def used_model(conn: Connection, model_id: int) -> bool:
 
 
 def history(conn: Connection, customer_id: int) -> list[History]:
-    with conn.cursor(row_factory=class_row(History)) as cur:
-        return cur.execute(
-            """SELECT b.id AS reservation_id, c.plate, s.name AS branch,
-                      b.starts_at,b.ends_at,b.status,r.id AS rental_id,
-                      r.picked_up_at,r.due_at,r.returned_at,r.total_charge
-               FROM reservations b JOIN cars c ON c.id=b.car_id
-               JOIN branches s ON s.id=b.branch_id
-               LEFT JOIN rentals r ON r.reservation_id=b.id
-               WHERE b.customer_id=%s ORDER BY b.starts_at DESC,b.id DESC""",
-            (customer_id,),
-        ).fetchall()
+    return reservations(conn, customer_id) if customer_id else []

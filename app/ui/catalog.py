@@ -77,7 +77,8 @@ def populate(table: QTableWidget, rows: list[list[str]]) -> None:
             cell = QTableWidgetItem(value)
             cell.setToolTip(value)
             if j == len(values) - 1 and table.horizontalHeaderItem(j).text() == "Status":
-                color = "#087768" if value in ("Active", "Valid", "Returned") else "#ad532e"
+                normal = ("Active", "Valid", "Returned", "Confirmed", "Completed", "Scheduled")
+                color = "#087768" if value in normal else "#ad532e"
                 cell.setForeground(QColor(color))
             table.setItem(i, j, cell)
 
@@ -213,6 +214,12 @@ class Editor(QDialog):
         self.accept()
 
 
+def booking_status(row: History) -> str:
+    if row.delayed:
+        return "Delay ongoing"
+    return "Review required" if row.review_required else row.status.title()
+
+
 class CustomerHistory(QDialog):
     def __init__(self, parent: QWidget, customer: Customer, history: list[History]) -> None:
         super().__init__(parent)
@@ -232,7 +239,7 @@ class CustomerHistory(QDialog):
                 h.branch,
                 h.starts_at.strftime("%d %b %Y %H:%M"),
                 h.ends_at.strftime("%d %b %Y %H:%M"),
-                h.status.title(),
+                booking_status(h),
             ]
             for h in history
         ]

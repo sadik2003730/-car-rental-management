@@ -2,7 +2,9 @@
 
 CENG454 Database Applications · Fall 2026–2027
 
-A Python 3.14 and PyQt6 desktop for a trusted local university environment. Admin and Staff can manage branches, models and vehicles in **Fleet** and open a customer's read-only history under **Customers**. Add a branch and a model before registering a vehicle. Other operational modules are reserved for future phases.
+A Python 3.14 and PyQt6 desktop for a trusted local university environment. Admin and Staff can manage branches, models and vehicles in **Fleet** and open a customer's read-only history under **Customers**. Add a branch and a model before registering a vehicle.
+
+In **Reservations** or **Maintenance**, choose a branch and an Istanbul time interval, optionally filter by model, then click **Find available vehicles**. Select a vehicle and an existing customer or enter the work description. Use **Refresh** to check for delays. Complete maintenance with **Mark complete**. In **Reservations**, filter by **Review required** to reconfirm a usable booking or cancel it and book again.
 
 ## Run the installed project
 
@@ -47,7 +49,7 @@ Setup checks the server, port, database and account before writing and again in 
 git status --short --untracked-files=all
 ```
 
-The integration suite expects the dedicated test baseline without preexisting accounts or operational fixtures. Test records roll back. PostgreSQL identity sequences may advance. Run `.\.venv\Scripts\python.exe -B -m unittest tests.test_foundation -v` for offline checks.
+Run the integration suite alone on the empty test baseline. Most records roll back. The two-connection tests commit shared synthetic master data and one maintenance record, then remove their fixtures. Cleanup locks the maintenance table and verifies that only its own row exists before clearing it. An interrupted run may leave test fixtures. PostgreSQL identity sequences may advance. Run `.\.venv\Scripts\python.exe -B -m unittest tests.test_foundation -v` for offline checks.
 
 ## Project guide
 
