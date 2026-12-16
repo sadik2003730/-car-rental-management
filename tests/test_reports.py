@@ -151,6 +151,33 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(catalog.records(Branch), [original])
         self.assertEqual(catalog.records(Vehicle), [])
 
+    def test_refresh_updates_branch_choices_and_preserves_selection_by_id(self) -> None:
+        catalog = Catalog(self.accounts)
+        branch = catalog.save(Branch("HQ", "Test", "Test street"))
+        with patch.dict(os.environ, QT_QPA_PLATFORM="offscreen"):
+            app = QApplication.instance() or QApplication([])
+            window = Window(Accounts(self.session))
+            try:
+                window.login.username.setText("operator")
+                window.login.password.setText(self.secret)
+                window.login.submit.click()
+                window.nav["Reports"].click()
+                page = window.page
+                page.branch.setCurrentIndex(1)
+                catalog.save(Branch("ALT", "New", "Test street"))
+                renamed = catalog.save(replace(branch, name="Renamed"), branch)
+                page.refresh.click()
+                self.assertEqual(page.branch.count(), 3)
+                self.assertEqual(page.branch.currentData(), renamed.id)
+                self.assertIn("Renamed", page.branch.currentText())
+                catalog.delete(renamed)
+                page.refresh.click()
+                self.assertIsNone(page.branch.currentData())
+                self.assertEqual(page.branch.count(), 2)
+            finally:
+                window.close()
+                app.processEvents()
+
     def test_compact_lists_and_pickup_window(self) -> None:
         load_demo(self.accounts)
         with patch.dict(os.environ, QT_QPA_PLATFORM="offscreen"):

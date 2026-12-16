@@ -5,7 +5,7 @@ import secrets
 import unittest
 from collections.abc import Iterator
 from contextlib import contextmanager
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
 from psycopg import Connection
@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import QApplication
 
 from app.db.connection import Database, DatabaseError, translate_errors
 from app.repositories import accounts as repo
+from app.repositories import migrations
 from app.services.accounts import AccessDenied, AccountError, Accounts, bootstrap
 from app.ui.admin import UserEditor
 from app.ui.window import Window
@@ -27,7 +28,8 @@ class TestSession:
         self.conn = conn
 
     @contextmanager
-    def transaction(self) -> Iterator[Connection]:
+    def transaction(self, *, snapshot: bool = False) -> Iterator[Connection]:
+        # Savepoints inherit the outer isolation level. Independent readers use RaceFixture.
         with translate_errors(), self.conn.transaction():
             yield self.conn
 
@@ -46,7 +48,7 @@ class DatabaseTests(unittest.TestCase):
         bootstrap(self.session, "operator", "Test Operator", self.secret)
         self.service.login("OPERATOR", self.secret)
 
-    def test_clean_setup_and_replay(self) -> None:
+    def test_installed_baseline_and_replay(self) -> None:
         self.assertIn("already", setup(self.db))
         self.assertEqual(
             self.conn.execute("SELECT version,name FROM schema_migrations").fetchall(),
@@ -74,6 +76,21 @@ class DatabaseTests(unittest.TestCase):
             ).fetchone()[0],
             1,
         )
+
+    def test_protection_check_rejects_drift_without_disabling_triggers(self) -> None:
+        migrations.check_protections(self.conn)
+        simulated = MagicMock()
+        for column, value in enumerate((16, 59, 14, 68, False, "replica")):
+            counts = [17, 60, 15, 69, True, "origin"]
+            counts[column] = value
+            simulated.execute.return_value.fetchone.return_value = tuple(counts)
+            with self.subTest(column=column), self.assertRaisesRegex(DatabaseError, "protections"):
+                migrations.check_protections(simulated)
+        with patch.object(migrations, "check_protections", side_effect=DatabaseError("drift")):
+            self.sign_in()
+            with self.assertRaisesRegex(DatabaseError, "drift"):
+                self.service.upgrade()
+        self.assertEqual(migrations.version(self.conn), 1)
 
     def test_rollback_and_constraints(self) -> None:
         with self.assertRaises(DatabaseError), self.db.transaction() as conn:
@@ -168,6 +185,27 @@ class DatabaseTests(unittest.TestCase):
         self.service.edit(me, me.username, me.display_name, "Staff", active=True)
         with self.assertRaises(AccessDenied):
             self.service.audit()
+
+    def test_create_preflight_failures_are_audited(self) -> None:
+        self.sign_in()
+        with self.assertRaises(AccountError):
+            self.service.create("desk", "Desk", "Staff", "")
+        self.assertEqual(len(self.service.list_users()), 1)
+        user = self.service.create("desk", "Desk", "Staff", self.secret)
+        staff = Accounts(self.session)
+        staff.login("desk", self.secret)
+        self.service.edit(user, user.username, user.display_name, user.role, active=False)
+        with self.assertRaises(AccessDenied):
+            staff.create("another", "Desk", "Staff", self.secret)
+        events = [e for e in self.service.audit() if e.action == "create_user"]
+        self.assertEqual(
+            [(e.actor, e.outcome, e.target) for e in events],
+            [
+                ("desk", "denied", None),
+                ("operator", "success", "desk"),
+                ("operator", "failed", None),
+            ],
+        )
 
     def test_audit_failure_rolls_back_user(self) -> None:
         self.sign_in()

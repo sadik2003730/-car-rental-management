@@ -56,6 +56,7 @@ Keep the application in the dedicated `rental` schema with no PUBLIC access. Use
 - Use only PostgreSQL 17 on `localhost:5433`. Development selects `car_rental_dev`. Test code explicitly selects `car_rental_test` and never falls back. Check configured target before connecting and verify server major version, port and current database before setup, fixtures or writes. Abort on mismatch. Keep PostgreSQL 14 out of discovery and execution.
 - Use Psycopg 3 placeholders and a separate parameter sequence. Choose dynamic sort keys from a fixed allowlist of handwritten statements. Never build statements from user text. Use reviewed psql files for DDL. Versioned changes run once in order under a migration lock. Any failure stops the script and rolls back its version.
 - Start a short transaction per use case. The service controls successful completion and rollback through the database context. Repositories use its connection. Close it on every exit. Use a single query or a consistent read snapshot for a multi-query report. Do not reuse a stale search snapshot when saving.
+- Dashboard and Fleet use PostgreSQL Repeatable Read for their multi-query displays. The shared actor lock still applies. All mutation paths use Read Committed with fresh statements after locks. A concurrent-change error requires a refresh before retrying.
 
 | Service operation | Atomic work and lock order after authorization |
 |---|---|

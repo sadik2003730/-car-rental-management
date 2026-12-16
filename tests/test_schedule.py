@@ -8,13 +8,14 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 from unittest.mock import patch
 
+from PyQt6.QtCore import QDate
 from PyQt6.QtWidgets import QApplication, QInputDialog, QMessageBox
 
 from app.db.connection import Database, DatabaseError
 from app.repositories import schedule as repo
 from app.services.accounts import AccessDenied, Accounts, bootstrap
 from app.services.catalog import Branch, Catalog, Customer, Model, Vehicle
-from app.services.schedule import Schedule, ScheduleError
+from app.services.schedule import ISTANBUL, Schedule, ScheduleError
 from app.ui.schedule import Allocation
 from app.ui.window import Window
 from tests.test_database import TestSession
@@ -243,6 +244,29 @@ class ScheduleTests(ScheduleFixture):
         ]:
             with self.assertRaises(AccessDenied):
                 call()
+
+    def test_calendar_outside_windows_epoch_range(self) -> None:
+        with patch.dict(os.environ, QT_QPA_PLATFORM="offscreen"):
+            app = QApplication.instance() or QApplication([])
+            window = Window(Accounts(self.session))
+            try:
+                window.login.username.setText("operator")
+                window.login.password.setText(self.secret)
+                window.login.submit.click()
+                window.nav["Reservations"].click()
+                dialog = Allocation(window.page)
+                dialog.start.setDate(QDate(1900, 2, 1))
+                dialog.end.setDate(QDate(9999, 2, 1))
+                start, end = dialog.interval()
+                self.assertEqual((start.year, end.year, end.tzinfo), (1900, 9999, ISTANBUL))
+                dialog.find.click()
+                self.assertIn("future", dialog.error.text())
+                dialog.start.setDate(QDate(3002, 1, 1))
+                dialog.find.click()
+                self.assertEqual(dialog.vehicle.count(), 1)
+            finally:
+                window.close()
+                app.processEvents()
 
     def test_admin_and_staff_desktop(self) -> None:
         self.accounts.create("desk", "Test Staff", "Staff", self.secret)

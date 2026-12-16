@@ -49,7 +49,7 @@ class Database:
         return TARGETS[self.target]
 
     @contextmanager
-    def transaction(self) -> Iterator[psycopg.Connection]:
+    def transaction(self, *, snapshot: bool = False) -> Iterator[psycopg.Connection]:
         with translate_errors():
             with psycopg.connect(
                 dbname=self.name,
@@ -62,7 +62,11 @@ class Database:
                 options="-c search_path=pg_catalog,rental -c timezone=Europe/Istanbul "
                 "-c lock_timeout=5000 -c statement_timeout=15000",
             ) as conn:
-                conn.isolation_level = psycopg.IsolationLevel.READ_COMMITTED
+                conn.isolation_level = (
+                    psycopg.IsolationLevel.REPEATABLE_READ
+                    if snapshot
+                    else psycopg.IsolationLevel.READ_COMMITTED
+                )
                 identity = conn.execute(
                     """SELECT current_database(), current_user, inet_server_port(),
                               current_setting('server_version_num')::int / 10000,
@@ -77,6 +81,8 @@ class Database:
 def translate_errors() -> Iterator[None]:
     try:
         yield
+    except UnicodeEncodeError:
+        raise DatabaseError("Invalid text. Check the entered characters and try again.") from None
     except psycopg.errors.UniqueViolation as exc:
         if exc.diag.constraint_name == "payments_request_id_key":
             raise DuplicateRequest("This payment request was already recorded.") from None
@@ -99,6 +105,12 @@ def translate_errors() -> Iterator[None]:
         raise DatabaseError("Run the database setup utility for this target first.") from None
     except psycopg.IntegrityError:
         raise DatabaseError("A database integrity rule rejected the change.") from None
+    except (
+        psycopg.errors.LockNotAvailable,
+        psycopg.errors.DeadlockDetected,
+        psycopg.errors.SerializationFailure,
+    ):
+        raise DatabaseError("Concurrent change. Refresh the record before retrying.") from None
     except psycopg.OperationalError:
         raise DatabaseError("Check PostgreSQL 17, the local credentials and connection.") from None
     except psycopg.Error:

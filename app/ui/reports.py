@@ -3,7 +3,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from PyQt6.QtCore import QDate, QLocale, Qt, pyqtSignal
+from PyQt6.QtCore import QDate, QLocale, QSignalBlocker, Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -120,16 +120,15 @@ class ReportsPage(QWidget):
         heading.addWidget(label("Reports", "heading"))
         heading.addStretch()
         self.refresh = button("Refresh", "secondary")
-        self.refresh.clicked.connect(self.load)
+        self.refresh.clicked.connect(self.refresh_reports)
         heading.addWidget(self.refresh)
         box.addLayout(heading)
         filters = QHBoxLayout()
         self.report = QComboBox()
         self.report.addItems(list(REPORTS))
         self.branch = QComboBox()
-        self.branch.addItem("All pickup branches")
-        for b in Catalog(accounts).records(Branch):
-            self.branch.addItem(f"{b.code} · {b.name}", b.id)
+        self.catalog = Catalog(accounts)
+        self.load_branches()
         filters.addWidget(self.report, 1)
         filters.addWidget(self.branch, 1)
         box.addLayout(filters)
@@ -173,6 +172,29 @@ class ReportsPage(QWidget):
         self.branch.currentIndexChanged.connect(self.load)
         self.range.toggled.connect(self.load)
         self.change(first=True)
+
+    def load_branches(self) -> None:
+        branches = self.catalog.records(Branch)
+        selected = self.branch.currentData()
+        with QSignalBlocker(self.branch):
+            self.branch.clear()
+            self.branch.addItem("All pickup branches")
+            for branch in branches:
+                self.branch.addItem(f"{branch.code} · {branch.name}", branch.id)
+            self.branch.setCurrentIndex(max(0, self.branch.findData(selected)))
+
+    def refresh_reports(self) -> None:
+        try:
+            self.load_branches()
+        except AccessDenied as exc:
+            self.signed_out.emit(str(exc))
+        except DatabaseError as exc:
+            self.table.hide()
+            self.summary.clear()
+            self.empty.setText(str(exc))
+            self.empty.show()
+        else:
+            self.load()
 
     def change(self, *, first: bool = False) -> None:
         name = self.report.currentText()

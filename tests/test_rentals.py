@@ -151,6 +151,8 @@ class RentalTests(ScheduleFixture):
 
     def test_return_guards_and_zero_distance(self) -> None:
         row = self.start_rental()
+        with self.assertRaisesRegex(RentalError, "time zone"):
+            charge(row, row.due_at.replace(tzinfo=None), [])
         for branch, km in [(self.branch + 1, 100), (self.branch, 99), (self.branch, -1)]:
             with self.assertRaises(RentalError):
                 self.rentals.return_vehicle(row, branch, km)
@@ -162,6 +164,21 @@ class RentalTests(ScheduleFixture):
         self.assertEqual(self.rentals.rentals()[0].return_km, 100)
         with self.assertRaises(RentalError):
             self.rentals.return_vehicle(row, self.branch, 101)
+
+    def test_pickup_checks_full_scheduled_charge_before_conversion(self) -> None:
+        self.fixture(self.now - HOUR, self.now + 48 * HOUR)
+        (booking,) = self.service.reservations()
+        (model,) = self.catalog.records(Model)
+        model = self.catalog.save(replace(model, daily_rate=Decimal("4999999999.99")), model)
+        with self.assertRaisesRegex(RentalError, "limit"):
+            self.rentals.pickup(booking, 100, {self.extra.id: 1})
+        self.assertFalse(self.rentals.rentals())
+        self.assertEqual(self.service.reservations()[0].status, "confirmed")
+        self.assertEqual(self.catalog.records(Vehicle)[0].mileage_km, 0)
+        self.rentals.pickup(booking, 100, {})
+        with patch.object(schedule, "now", return_value=booking.ends_at):
+            bill, _ = self.rentals.return_vehicle(self.rentals.rentals()[0], self.branch, 100)
+        self.assertEqual(bill.total, 2 * model.daily_rate)
 
     def test_late_return_and_rollback(self) -> None:
         row = self.start_rental()

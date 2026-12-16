@@ -132,10 +132,11 @@ class Allocation(QDialog):
             self.error.setText("Add a customer in Customers before reserving a vehicle.")
 
     def interval(self) -> tuple[datetime, datetime]:
-        return (
-            datetime.fromtimestamp(self.start.dateTime().toSecsSinceEpoch(), ISTANBUL),
-            datetime.fromtimestamp(self.end.dateTime().toSecsSinceEpoch(), ISTANBUL),
-        )
+        # Windows epoch conversion cannot represent the calendar's entire range.
+        def local_time(edit: QDateTimeEdit) -> datetime:
+            return datetime.combine(edit.date().toPyDate(), edit.time().toPyTime(), ISTANBUL)
+
+        return local_time(self.start), local_time(self.end)
 
     def lookup(self) -> None:
         self.reset()

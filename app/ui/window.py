@@ -201,6 +201,7 @@ class Window(QMainWindow):
                 name = "Dashboard"
             if name in ADMIN:
                 page = AdminPage(self.accounts, audit=name == "Administration")
+                page.signed_out.connect(self.logout)
                 page.refresh.clicked.connect(partial(self.navigate, name))
                 page.load()
                 if name == "User Management":

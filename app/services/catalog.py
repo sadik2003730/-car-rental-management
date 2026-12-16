@@ -151,7 +151,7 @@ class Catalog:
             return repo.records(conn, kind, query)
 
     def fleet(self) -> tuple[list[Branch], list[Model], list[Vehicle]]:
-        with self.accounts.operation() as conn:
+        with self.accounts.operation(snapshot=True) as conn:
             return (
                 repo.records(conn, Branch),
                 repo.records(conn, Model),

@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 from app.db.connection import ROOT, TARGETS, Database, DatabaseError
-from app.repositories.migrations import version
+from app.repositories.migrations import check_protections, version
 
 PSQL = Path(r"C:\Program Files\PostgreSQL\17\bin\psql.exe")
 
@@ -21,6 +21,7 @@ def installed(db: Database) -> bool:
         ).fetchone()
         if version(conn) not in (1, 2) or counts != (13, 5):
             raise DatabaseError("Unrecognized schema or version. Inspect it manually.")
+        check_protections(conn)
         return True
 
 

@@ -36,7 +36,7 @@ class Reports:
         self.accounts = accounts
 
     def dashboard(self) -> tuple[Dashboard, list[tuple]]:
-        with self.accounts.operation() as conn:
+        with self.accounts.operation(snapshot=True) as conn:
             return repo.dashboard(conn), repo.upcoming(conn)
 
     def run(

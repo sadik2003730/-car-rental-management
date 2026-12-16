@@ -1,6 +1,6 @@
 # Project status
 
-**Phase 09 complete. Ready for instructor acceptance.** See the [final report](FINAL_REPORT.md), [verification matrix](REQUIREMENTS_VERIFICATION.md), [demo and SQL guide](DEMO_GUIDE.md) and [launch commands](../README.md).
+**Phase 10 complete.** See the [debugging report and manual checklist](DEBUGGING_REPORT.md), [Phase 09 report](FINAL_REPORT.md), [verification matrix](REQUIREMENTS_VERIFICATION.md), [demo and SQL guide](DEMO_GUIDE.md) and [launch commands](../README.md).
 
 ## Resume here
 
@@ -9,6 +9,9 @@
 3. Open the [editable ER diagram](ER_DIAGRAM.drawio) in diagrams.net or view the [SVG](ER_DIAGRAM.svg). See the [Turkish review report](PHASE_02_REPORT.md) and [sequential plan](IMPLEMENTATION_PLAN.md).
 
 ## Completed work
+
+- Phase 10 reviewed the full application against the proposal, AR-001 and A1–A7. Fixed multi-day pickup validation, invalid date and Unicode handling, administrative failure logging, revoked-session dialogs, stale rental and report displays, inconsistent reads and misleading database errors. Setup and upgrade now verify database protections. No model, baseline, migration or dependency changes.
+- At `93bd1d9` all 65 tests passed. After fixes all 77 passed on PostgreSQL 17.12 in `car_rental_test`. Both roles, modal workflows, competing sessions, rollback, v2 replay, five reports, Ruff, dependencies and offscreen startup passed. Final v1 checks found 11 empty operational and user tables, 17 application and 60 FK triggers enabled, no unvalidated constraints or leftover race schemas. No development connection or data changes.
 
 - Phase 09 reviewed all 32 requirements, refined compact layouts, account search feedback, pickup ordering and filters, report labels and keyboard actions. Booking races now share the isolated PostgreSQL fixture. Added tests for competing reservations, concurrent Admin changes and compact navigation. Extended the payment workflow through reporting.
 - Final validation on PostgreSQL 17.12 passed all 65 tests, Ruff lint and formatting, dependency checks, offscreen startup and 12 demonstration queries. All 11 user and operational tables were empty after rollback. All 17 application triggers and FK triggers were enabled. No unvalidated constraints or race schemas remained. Development data, schema and accounts were untouched in Phase 09.
@@ -33,6 +36,7 @@
 
 ## Open issues and next steps
 
+- Phase 10 ends at review, fixes, verification and publication to origin/main. Further implementation requires explicit scope. The operator checklist includes real Windows interaction, a fresh installation on a separate machine and recovery after a genuine connection interruption. The trusted owner model and synchronous UI remain. An extreme late charge beyond NUMERIC(12,2) needs operator resolution.
 - Walk through the instructor demo on the presentation computer, including Windows scaling, keyboard navigation and live role switching. Confirm individual team contributions. No further development phase is scheduled.
 - The demo was validated in rollback-only tests. It was not loaded into development during implementation. To persist it run `.\.venv\Scripts\python.exe -m scripts.load_demo --target dev --apply` with a Route Admin. The first load sets dates relative to Istanbul time. Replays skip existing data. Use Refresh after loading. Open rental notes are editable until return.
 - Pickup assumes a license valid through its expiry date in Istanbul. Payment retries reuse one UUID within the open dialog. After closing it or restarting, check payment history before creating a new request. The desktop records payment methods and amounts only.

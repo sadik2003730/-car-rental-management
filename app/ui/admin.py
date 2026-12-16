@@ -1,6 +1,6 @@
 """User editor, audited schema upgrade and read-only audit history."""
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -21,6 +21,7 @@ from app.services.accounts import (
     AccountError,
     Accounts,
     Event,
+    SessionChanged,
     User,
 )
 from app.ui.catalog import grid, populate
@@ -134,6 +135,9 @@ class UserEditor(QDialog):
                     self.error.setText("Passwords do not match.")
                     return
                 self.accounts.create(*fields, self.password.text())
+        except SessionChanged:
+            self.reject()
+            return
         except (AccountError, DatabaseError) as exc:
             self.error.setText(str(exc))
             if isinstance(exc, AccessDenied):
@@ -155,6 +159,8 @@ def describe(event: Event) -> str:
 
 
 class AdminPage(QWidget):
+    signed_out = pyqtSignal(str)
+
     def __init__(self, accounts: Accounts, *, audit: bool) -> None:
         super().__init__()
         self.accounts = accounts
@@ -221,6 +227,9 @@ class AdminPage(QWidget):
         try:
             changed = self.accounts.upgrade()
             self.load()
+        except AccessDenied as exc:
+            self.signed_out.emit(str(exc))
+            return
         except (AccountError, DatabaseError) as exc:
             QMessageBox.warning(self, "Upgrade", str(exc))
             return

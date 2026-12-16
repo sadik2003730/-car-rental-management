@@ -22,6 +22,7 @@ $guard$;
     SET LOCAL search_path = :"fixture", pg_catalog;
     \ir ../sql/tables.sql
     \ir ../sql/integrity.sql
+    \ir ../sql/reports.sql
     ALTER FUNCTION check_window() SET search_path = pg_catalog, :"fixture", pg_temp;
     ALTER FUNCTION check_conversion() SET search_path = pg_catalog, :"fixture", pg_temp;
     ALTER FUNCTION check_receipt() SET search_path = pg_catalog, :"fixture", pg_temp;

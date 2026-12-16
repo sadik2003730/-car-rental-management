@@ -257,7 +257,10 @@ class Details(QDialog):
     def save_notes(self) -> None:
         try:
             self.service.save_notes(self.row, self.notes.toPlainText())
-        except (AccessDenied, DatabaseError, RentalError) as exc:
+        except AccessDenied:
+            self.reject()
+            return
+        except (DatabaseError, RentalError) as exc:
             self.error.setText(str(exc))
             return
         self.accept()
@@ -403,9 +406,11 @@ class RentalsPage(QWidget):
         row = self.selected()
         if row:
             try:
+                if not self.payments:
+                    row = self.service.current(row.id)
                 dialog = Details(self, self.service, row, payments=self.payments)
-                if dialog.exec():
-                    self.load(message="Internal notes saved.")
+                saved = dialog.exec()
+                self.load(message="Internal notes saved." if saved else "")
                 dialog.deleteLater()
             except AccessDenied as exc:
                 self.signed_out.emit(str(exc))
@@ -416,11 +421,15 @@ class RentalsPage(QWidget):
         row = self.selected()
         if row:
             try:
+                current = self.service.current(row.id)
+                if current != row:
+                    self.load(message="Rental details changed. Review the refreshed list.")
+                    return
                 dialog = (Payment if self.payments else ReturnVehicle)(self, self.service, row)
             except AccessDenied as exc:
                 self.signed_out.emit(str(exc))
                 return
-            except DatabaseError as exc:
+            except (DatabaseError, RentalError) as exc:
                 self.notice.setText(str(exc))
                 return
             dialog.exec()

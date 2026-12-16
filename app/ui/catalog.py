@@ -455,7 +455,7 @@ class CatalogPage(QWidget):
             combo.setCurrentText(selected)
         combo.blockSignals(False)
 
-    def load(self, *, reset: bool = False, first_load: bool = False) -> None:
+    def load(self, *, reset: bool = False, first_load: bool = False, message: str = "") -> bool:
         self.notice.clear()
         try:
             if self.kind is Extra:
@@ -479,14 +479,16 @@ class CatalogPage(QWidget):
             if first_load:
                 raise
             self.signed_out.emit(str(exc))
-            return
+            return False
         except DatabaseError as exc:
             self.rows = []
             self.filter_rows()
-            self.notice.setText(str(exc))
-            return
+            self.notice.setText(f"{message} {exc}".strip())
+            return False
         self.choices(self.filter, filters, reset)
         self.filter_rows()
+        self.notice.setText(message)
+        return True
 
     def display(self, item: Record) -> tuple[list[str], str]:
         if isinstance(item, Extra):
@@ -573,9 +575,8 @@ class CatalogPage(QWidget):
         dialog.exec()
         saved = dialog.saved
         dialog.deleteLater()
-        self.load()
-        if saved:
-            self.notice.setText(f"{TITLES[self.kind].capitalize()} saved.")
+        message = f"{TITLES[self.kind].capitalize()} saved." if saved else ""
+        if self.load(message=message) and saved:
             if saved in self.visible:
                 self.table.selectRow(self.visible.index(saved))
             else:
@@ -605,8 +606,7 @@ class CatalogPage(QWidget):
         except (CatalogError, DatabaseError) as exc:
             QMessageBox.warning(self, "Cannot delete", str(exc))
         else:
-            self.load()
-            self.notice.setText("Record deleted.")
+            self.load(message="Record deleted.")
 
     def show_history(self) -> None:
         if not self.table.selectedItems():

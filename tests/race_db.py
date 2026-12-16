@@ -58,8 +58,8 @@ class RaceFixture(unittest.TestCase):
 
     @classmethod
     @contextmanager
-    def connection(cls) -> Iterator[Connection]:
-        with cls.db.transaction() as conn:
+    def connection(cls, *, snapshot: bool = False) -> Iterator[Connection]:
+        with cls.db.transaction(snapshot=snapshot) as conn:
             conn.execute("SELECT set_config('search_path',%s,true)", ("pg_catalog," + cls.fixture,))
             if not conn.execute("SELECT to_regclass('reservations') IS NOT NULL").fetchone()[0]:
                 raise RuntimeError("Missing isolated race fixture.")

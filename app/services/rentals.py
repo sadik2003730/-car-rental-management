@@ -35,16 +35,22 @@ class Charge:
 def _total(base: Decimal, extras: Decimal) -> Decimal:
     total = base + extras
     if total > Decimal("9999999999.99"):
-        raise RentalError("The charge exceeds the TRY limit. Check the selected quantities.")
+        raise RentalError("The charge exceeds the TRY limit. Check the duration, rate and extras.")
     return total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
-def charge(rental: Rental, returned_at: datetime, lines: list[Line]) -> Charge:
-    elapsed = returned_at.astimezone(UTC) - rental.picked_up_at.astimezone(UTC)
+def _started_days(pickup: datetime, end: datetime) -> int:
+    if pickup.utcoffset() is None or end.utcoffset() is None:
+        raise RentalError("Pickup and return times must include a time zone.")
+    elapsed = end.astimezone(UTC) - pickup.astimezone(UTC)
     if elapsed <= timedelta():
         raise RentalError("Return must be later than pickup.")
     days, part = divmod(elapsed, timedelta(days=1))
-    days += int(bool(part))
+    return days + int(bool(part))
+
+
+def charge(rental: Rental, returned_at: datetime, lines: list[Line]) -> Charge:
+    days = _started_days(rental.picked_up_at, returned_at)
     base = days * rental.daily_rate
     extras = sum((item.unit_price * item.quantity for item in lines), Decimal("0.00"))
     return Charge(days, base, extras, _total(base, extras))
@@ -120,7 +126,8 @@ class Rentals:
             ):
                 raise RentalError("Vehicle unavailable. Check open rentals and maintenance.")
             _total(
-                terms.daily_rate, sum((e.unit_price * quantities[e.id] for e in extras), Decimal(0))
+                _started_days(now, due) * terms.daily_rate,
+                sum((e.unit_price * quantities[e.id] for e in extras), Decimal(0)),
             )
             rental_id = repo.convert(conn, booking.id, car, now, km, terms.daily_rate)
             if rental_id is None:
@@ -133,6 +140,13 @@ class Rentals:
     def rentals(self) -> list[Rental]:
         with self.accounts.operation() as conn:
             return repo.rentals(conn)
+
+    def current(self, rental_id: int) -> Rental:
+        with self.accounts.operation() as conn:
+            rows = repo.rentals(conn, rental_id)
+            if len(rows) != 1 or rows[0].id != rental_id:
+                raise RentalError("Rental not found. Refresh the list.")
+            return rows[0]
 
     def save_notes(self, row: Rental, text: str) -> None:
         with self.accounts.operation() as conn:

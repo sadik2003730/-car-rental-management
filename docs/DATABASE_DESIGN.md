@@ -53,6 +53,7 @@ A flagged reservation retains its interval and cannot convert automatically. Sta
 OPS-05–07 and ENG-05. At pickup read the model and active selected extras under shared locks in key order. Freeze the model daily rate, quantities and unit prices. A later catalog change cannot change the quote. Use exact elapsed time between instants, including subsecond precision. Compute started days with integer duration arithmetic, avoiding binary floats.
 
 - Days = max(1, ceiling(elapsed / 24 hours)). Exactly 24 hours costs one day. Any positive amount beyond it starts day two.
+- At pickup, verify that the charge through the scheduled deadline including selected extras fits NUMERIC(12,2). This check prevents opening a rental that cannot settle on time. Recalculate from actual elapsed time at return. Never cap the total if a delay pushes it over the limit.
 - Base = days × rental daily rate. Extras = sum of quantity × frozen unit price, once per line. Empty sum is zero. Total = base + extras, quantized to TRY 0.01 with Decimal ROUND_HALF_UP. Validate finite inputs and precision before binding. A late return can add elapsed days but has no separate penalty.
 - Only returned rentals accept receipts. Reject nonpositive and out-of-range amounts, deposits, refunds and payments above the remaining balance. Never persist a separate running balance.
 

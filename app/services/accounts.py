@@ -29,6 +29,10 @@ class AccessDenied(AccountError):
     """The operation is unavailable for this session."""
 
 
+class SessionChanged(AccessDenied):
+    """The desktop must discard the protected view."""
+
+
 def validate(username: str, name: str, role: str) -> tuple[str, str]:
     username = username.strip().lower()
     if not re.fullmatch(r"[a-z0-9._-]{3,64}", username):
@@ -43,7 +47,10 @@ def validate(username: str, name: str, role: str) -> tuple[str, str]:
 def encode(password: str) -> str:
     if len(password) < MIN_LENGTH or not password.strip():
         raise AccountError(f"Use at least {MIN_LENGTH} characters for the password.")
-    return HASHER.hash(password)
+    try:
+        return HASHER.hash(password)
+    except UnicodeEncodeError:
+        raise AccountError("Check the characters in the password.") from None
 
 
 def bootstrap(db: Database, username: str, name: str, password: str) -> User:
@@ -76,7 +83,7 @@ class Accounts:
         failure = AccountError("Invalid username or password.")
         try:
             HASHER.verify(encoded, password)
-        except VerificationError, InvalidHashError:
+        except VerificationError, InvalidHashError, UnicodeEncodeError:
             raise failure from None
         if not entry:
             raise failure
@@ -96,9 +103,9 @@ class Accounts:
         user = repo.by_id(conn, self._uid) if self._uid is not None else None
         if not user or not user.is_active:
             self.logout()
-            raise AccessDenied("Your session has ended. Please sign in again.")
+            raise SessionChanged("Your session has ended. Please sign in again.")
         if admin and user.role != "Admin":
-            raise AccessDenied("Administrator access is required.")
+            raise SessionChanged("Administrator access is required.")
         return user
 
     def current(self) -> User:
@@ -106,17 +113,19 @@ class Accounts:
             return self._actor(conn)
 
     @contextmanager
-    def operation_as_user(self, *, admin: bool = False) -> Iterator[tuple[Connection, int]]:
+    def operation_as_user(
+        self, *, admin: bool = False, snapshot: bool = False
+    ) -> Iterator[tuple[Connection, int]]:
         """Keep the active employee row locked for the entire operational use case."""
-        with self._db.transaction() as conn:
+        with self._db.transaction(snapshot=snapshot) as conn:
             actor = self._actor(conn, admin=admin)
             if actor.role not in ROLES:
                 raise AccessDenied("An active Staff or Admin account is required.")
             yield conn, actor.id
 
     @contextmanager
-    def operation(self) -> Iterator[Connection]:
-        with self.operation_as_user() as (conn, _):
+    def operation(self, *, snapshot: bool = False) -> Iterator[Connection]:
+        with self.operation_as_user(snapshot=snapshot) as (conn, _):
             yield conn
 
     def list_users(self) -> list[User]:
@@ -130,15 +139,12 @@ class Accounts:
             return repo.history(conn)
 
     @contextmanager
-    def _change(
+    def _attempt(
         self, action: str, target: int | None = None, *, version: int | None = None
-    ) -> Iterator[tuple[Connection, int]]:
+    ) -> Iterator[None]:
         actor_id = self._uid
         try:
-            with self._db.transaction() as conn:
-                repo.serialize(conn)
-                actor = self._actor(conn, admin=True)
-                yield conn, actor.id
+            yield
         except (AccountError, DatabaseError) as exc:
             if actor_id is not None:
                 outcome = "denied" if isinstance(exc, AccessDenied) else "failed"
@@ -150,26 +156,32 @@ class Accounts:
                     raise DatabaseError("Change failed. Audit logging is unavailable.") from None
             raise
 
+    @contextmanager
+    def _change(self) -> Iterator[tuple[Connection, int]]:
+        with self._db.transaction() as conn:
+            repo.serialize(conn)
+            actor = self._actor(conn, admin=True)
+            yield conn, actor.id
+
     def upgrade(self) -> bool:
         """Reauthorize and audit the reviewed upgrade inside its transaction."""
-        with self._change("upgrade", version=2) as (conn, actor):
+        with self._attempt("upgrade", version=2), self._change() as (conn, actor):
             if not migrations.apply_notes(conn, actor):
                 return False
             repo.record(conn, actor, "upgrade", None, schema_version=2)
             return True
 
     def create(self, username: str, name: str, role: str, password: str) -> User:
-        # Avoid an expensive hash while holding account locks.
-        with self._db.transaction() as conn:
-            actor = self._actor(conn)
-        encoded = encode(password) if actor.role == "Admin" else None
-        with self._change("create_user") as (conn, uid):
-            if not encoded:
-                raise AccessDenied("Sign in again to create accounts.")
+        with self._attempt("create_user"):
+            # Hash outside both transactions, then reauthorize under the mutation lock.
+            with self._db.transaction() as conn:
+                self._actor(conn, admin=True)
             username, name = validate(username, name, role)
-            user = repo.insert(conn, username, name, role, encoded)
-            repo.record(conn, uid, "create_user", user.id, new_role=role, new_active=True)
-            return user
+            encoded = encode(password)
+            with self._change() as (conn, uid):
+                user = repo.insert(conn, username, name, role, encoded)
+                repo.record(conn, uid, "create_user", user.id, new_role=role, new_active=True)
+                return user
 
     def edit(self, previous: User, username: str, name: str, role: str, *, active: bool) -> User:
         action = "edit_user"
@@ -177,7 +189,7 @@ class Accounts:
             action = "set_role"
         elif previous.is_active != active:
             action = "set_active"
-        with self._change(action, previous.id) as (conn, uid):
+        with self._attempt(action, previous.id), self._change() as (conn, uid):
             old = repo.by_id(conn, previous.id)
             if not old or old != previous:
                 raise AccountError("This account changed. Refresh the list before editing.")
